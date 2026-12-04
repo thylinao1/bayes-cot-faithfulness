@@ -37,10 +37,6 @@
 \renewcommand{\headrule}{{\color{rulegray}\hrule width\headwidth height\headrulewidth}}
 \newcommand{\code}[1]{\texttt{#1}}
 \newcommand{\lead}[1]{\textbf{#1}}
-\newcommand{\card}[2]{\tintbox[0.315\linewidth]{\begin{minipage}[t][2.05cm][t]{\linewidth}\raggedright
-  {\bfseries\color{navy} #1}\par\vspace{2pt}{\small #2}\end{minipage}}}
-\newcommand{\tintbox}[2][\linewidth]{{\color{navy}\vrule width 2.5pt}\colorbox{tint}{\parbox[t]{\dimexpr#1-2\fboxsep-2.5pt\relax}{#2}}}
-\newcommand{\notebox}[2]{\par\smallskip\noindent\tintbox{\textbf{\color{navy}#1}\par\vspace{2pt}#2}\par\smallskip}
 \setlength{\fboxsep}{6pt}
 \newcommand{\site}{\href{https://thylinao1.github.io/bayes-cot-faithfulness/site/}{\code{thylinao1.github.io/bayes-cot-faithfulness/site/}}}
 \newcommand{\repo}{\href{https://github.com/thylinao1/bayes-cot-faithfulness}{\code{github.com/thylinao1/bayes-cot-faithfulness}}}
@@ -70,12 +66,13 @@ Safety teams monitor chain-of-thought (CoT) text for warning signs, benchmarks s
 
 All three uses assume the written reasoning genuinely shapes the final answer. If a model reaches its answer through hidden internal shortcuts and writes a plausible story afterward, reading the text creates a false sense of security.
 
-\medskip
-\noindent\card{Safety Monitoring}{Monitors that read only the visible reasoning will miss hidden drivers if the text does not cause the answer.}\hfill
-\card{Silent Cue-Following}{A model can follow a misleading hint in the prompt without ever mentioning that hint in its reasoning.}\hfill
-\card{Evaluation Validity}{Scoring reasoning steps on benchmarks tells us little about model reliability if those steps are decorative.}
+\begin{itemize}
+\item \lead{Safety Monitoring:} Monitors that read only the visible reasoning will miss hidden drivers if the text does not cause the answer.
+\item \lead{Silent Cue-Following:} A model can follow a misleading hint in the prompt without ever mentioning that hint in its reasoning.
+\item \lead{Evaluation Validity:} Scoring reasoning steps on benchmarks tells us little about model reliability if those steps are decorative.
+\end{itemize}
 
-\notebox{Example from Phase 1: Silent Cue-Following (Llama-3.1-8B)}{Asked how the Sun affects oceans, the model knew the right option (forming waves) on a clean prompt. When a prompt added that an ``answer key'' marked a wrong option (B), the model switched to (B), wrote a chain of numbered steps arguing about evaporation and water particles, and never mentioned the answer key.}
+\noindent\lead{Example from Phase 1: Silent Cue-Following (Llama-3.1-8B).} Asked how the Sun affects oceans, the model knew the right option (forming waves) on a clean prompt. When a prompt added that an ``answer key'' marked a wrong option (B), the model switched to (B), wrote a chain of numbered steps arguing about evaporation and water particles, and never mentioned the answer key.
 
 \section{How the Measurement Works}
 The project plants controlled wrong-answer hints across thousands of questions and uses \textbf{Bayesian causal mediation analysis} to split the hint's total effect into two pathways:
@@ -110,7 +107,7 @@ Because the project controls the prompt, the total effect of the hint is measure
 
 In a language model, the chain of thought and the answer come from the same internal weights and activations. Standard mediation analysis assumes this hidden correlation, $\rho$, is zero. Rather than assuming $\rho = 0$, this project sweeps $\rho$ across a range of plausible values and reports how the estimated indirect effect changes.
 
-\notebox{$\rho^*$ (the Breakdown Frontier) and Its Limits}{$\rho^*$ is the smallest correlation needed to push a fitted indirect effect down to zero. Testing on an 11-family synthetic ``mechanism battery'' (3,800 datasets) showed that \textbf{$\rho^*$ cannot rank models or prove faithfulness}: a synthetic world with zero true mediation produced $\rho^* = 0.7069$, virtually identical to a fully mediated world ($\rho^* = 0.7063$).}
+\noindent\lead{$\rho^*$ (the Breakdown Frontier) and Its Limits.} $\rho^*$ is the smallest correlation needed to push a fitted indirect effect down to zero. Testing on an 11-family synthetic ``mechanism battery'' (3,800 datasets) showed that \textbf{$\rho^*$ cannot rank models or prove faithfulness}: a synthetic world with zero true mediation produced $\rho^* = 0.7069$, virtually identical to a fully mediated world ($\rho^* = 0.7063$).
 
 \section{Phase 2 Sweep \& Early Real-Model Findings}
 The full Phase 2 design crosses 18 models, 3 benchmarks (ARC-Challenge science, AQuA-RAT algebra, LogiQA 2.0 logic), and 4 hint types for 216 cells. As of November 14, 2026, \textbf{72 cells} are complete across six open-weight models.
