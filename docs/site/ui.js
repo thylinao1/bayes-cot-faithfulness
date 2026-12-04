@@ -1,8 +1,8 @@
 /* ui.js — page chrome: reveals, glossary popups, nav state, reading
    progress, scrollytelling, and the hero driver.
 
-   The hero driver watches its own frame time and steps quality down
-   rather than letting a fanless laptop thermally throttle the whole page. */
+   The hero driver draws the forest into a small buffer, watches its own
+   frame time and steps quality down, so the page under it scrolls freely. */
 (function () {
   "use strict";
 
@@ -93,7 +93,7 @@
       if (nav) nav.classList.toggle("solid", y > 90);
       if (bar) {
         var h = document.documentElement.scrollHeight - window.innerHeight;
-        bar.style.width = (h > 0 ? Math.min(100, (y / h) * 100) : 0) + "%";
+        bar.style.transform = "scaleX(" + (h > 0 ? Math.min(1, y / h) : 0) + ")";
       }
       var best = -1, bestTop = -Infinity;
       for (var i = 0; i < targets.length; i++) {
@@ -140,81 +140,141 @@
     var host = document.getElementById("hero");
     if (!canvas || !host || typeof window.initForest !== "function") return;
 
+    /* The shader's cost grows with the number of pixels it fills, and the GPU
+       that draws it is the same one that scrolls the page. Filling the hero at
+       near screen resolution took 50 ms a frame on a fanless laptop and held
+       the whole page at 20 frames a second while the hero was in view.
+       The scene is fog and soft light, so it is drawn into a small buffer and
+       the browser stretches it. PIXEL_BUDGETS caps that buffer; the driver
+       starts at the first entry and steps down if frames arrive late. */
+    var PIXEL_BUDGETS = [620000, 400000, 250000];
+    var MAX_SCALE = 0.88;
+    var CALIBRATION_FRAMES = 14;   /* frames timed with nothing drawn */
+    var WARMUP_FRAMES = 40;        /* frames ignored after each change */
+    var WINDOW_FRAMES = 48;        /* frames per verdict */
+    var LATE_SHARE = 0.3;          /* share of late frames that counts as slow */
+
     var lowPower = navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4;
-    var scale = lowPower ? 0.62 : 0.88;
-    var steps = lowPower ? 12 : 16;
-    if (innerWidth < 720) { scale = Math.min(scale, 0.72); steps = Math.min(steps, 13); }
+    var level = (lowPower || innerWidth < 720) ? 1 : 0;
+    var steps = lowPower ? 12 : (innerWidth < 720 ? 13 : 16);
 
-    var forest = window.initForest(canvas, { scale: scale, steps: steps });
-    if (!forest) return;                       /* poster image stays */
-
-    /* reduced motion still gets the scene, just held still */
-    if (reduced) {
-      forest.render(6.2);
-      canvas.classList.add("on");
-      return;
+    function scaleFor(budget) {
+      var dpr = Math.min(window.devicePixelRatio || 1, 1.6);
+      var full = canvas.clientWidth * dpr * canvas.clientHeight * dpr;
+      return Math.min(MAX_SCALE, Math.sqrt(budget / Math.max(1, full)));
     }
 
-    var t0 = performance.now(), visible = true, raf = 0;
-    var walkTarget = 0, parTarget = [0, 0];
-    var slowFrames = 0, degraded = 0, lastT = t0;
+    function start() {
+      var forest = window.initForest(canvas, { scale: scaleFor(PIXEL_BUDGETS[level]), steps: steps });
+      if (!forest) return;                     /* poster image stays */
 
-    var io = new IntersectionObserver(function (e) {
-      visible = e[0].isIntersecting;
-      if (visible && !raf) raf = requestAnimationFrame(loop);
-    }, { threshold: 0.01 });
-    io.observe(host);
+      /* reduced motion still gets the scene, just held still */
+      if (reduced) {
+        forest.render(6.2);
+        canvas.classList.add("on");
+        return;
+      }
 
-    addEventListener("scroll", function () {
-      /* scrolling walks the camera forward down the path */
-      walkTarget = (window.scrollY || 0) * 0.0085;
-    }, { passive: true });
+      var t0 = performance.now(), visible = true, stopped = false, raf = 0;
+      var walkTarget = 0, parTarget = [0, 0];
+      var lastT = t0, base = 0, calib = [], seen = 0, late = 0, skip = WARMUP_FRAMES;
 
-    if (matchMedia("(hover: hover)").matches) {
-      addEventListener("pointermove", function (e) {
-        parTarget[0] = (e.clientX / innerWidth) * 2 - 1;
-        parTarget[1] = (e.clientY / innerHeight) * 2 - 1;
+      var io = new IntersectionObserver(function (e) {
+        visible = e[0].isIntersecting;
+        if (visible && !raf && !stopped) { lastT = performance.now(); raf = requestAnimationFrame(loop); }
+      }, { threshold: 0.01 });
+      io.observe(host);
+
+      addEventListener("scroll", function () {
+        /* scrolling walks the camera forward down the path */
+        walkTarget = (window.scrollY || 0) * 0.0085;
       }, { passive: true });
-    }
 
-    /* The camera drifts slowly and the fog is soft, so 30 fps is
-       indistinguishable from 60 here and halves the GPU load. That buys the
-       resolution back on a fanless machine instead of spending it on heat. */
-    var FRAME_MS = 1000 / 30, acc = 0;
+      addEventListener("resize", function () {
+        if (!stopped) forest.setScale(scaleFor(PIXEL_BUDGETS[level]));
+      }, { passive: true });
 
-    function loop(now) {
-      raf = 0;
-      if (!visible) return;
-      var dt = now - lastT; lastT = now;
-      acc += dt;
-      if (acc < FRAME_MS) { raf = requestAnimationFrame(loop); return; }
-      acc = Math.min(acc - FRAME_MS, FRAME_MS);
+      if (matchMedia("(hover: hover)").matches) {
+        addEventListener("pointermove", function (e) {
+          parTarget[0] = (e.clientX / innerWidth) * 2 - 1;
+          parTarget[1] = (e.clientY / innerHeight) * 2 - 1;
+        }, { passive: true });
+      }
 
-      /* Ignore the first couple of seconds: fonts, charts and layout are all
-         competing then, and a slow frame there says nothing about the shader. */
-      var settled = (now - t0) > 2200;
-      if (settled && dt > FRAME_MS * 1.8 && degraded < 2) {
-        if (++slowFrames > 45) {
-          degraded++; slowFrames = 0;
-          forest.steps = Math.max(11, forest.steps - 3);
-          forest.setScale(scale * (degraded === 1 ? 0.78 : 0.60));
+      /* A late frame is judged against this screen's own rhythm, measured
+         before anything is drawn, so a 120 Hz screen and a browser that
+         holds every page at 30 frames a second are both read correctly. */
+      function stepDown() {
+        seen = 0; late = 0; skip = WARMUP_FRAMES;
+        if (level + 1 < PIXEL_BUDGETS.length) {
+          level++;
+          forest.steps = Math.max(11, forest.steps - 2);
+          forest.setScale(scaleFor(PIXEL_BUDGETS[level]));
+          return;
         }
-      } else if (dt < FRAME_MS * 1.3) { slowFrames = Math.max(0, slowFrames - 1); }
+        /* still slow at the smallest buffer: leave the still image */
+        stopped = true;
+        canvas.classList.remove("on");
+        io.disconnect();
+      }
 
-      forest.walk += (walkTarget - forest.walk) * 0.06;
-      forest.par[0] += (parTarget[0] - forest.par[0]) * 0.045;
-      forest.par[1] += (parTarget[1] - forest.par[1]) * 0.045;
-      forest.render((now - t0) / 1000);
-      raf = requestAnimationFrame(loop);
-    }
+      /* The camera drifts slowly and the fog is soft, so 30 fps is
+         indistinguishable from 60 here and halves the GPU load. */
+      var FRAME_MS = 1000 / 30, acc = 0;
 
-    /* one frame before revealing, so the fade never shows an empty buffer */
-    forest.render(0);
-    requestAnimationFrame(function () {
-      canvas.classList.add("on");
+      function loop(now) {
+        raf = 0;
+        if (!visible || stopped) return;
+        var dt = now - lastT; lastT = now;
+
+        if (calib) {                            /* timing the idle rhythm */
+          calib.push(dt);
+          if (calib.length >= CALIBRATION_FRAMES) {
+            calib.sort(function (a, b) { return a - b; });
+            base = calib[calib.length >> 1];
+            calib = null;
+            forest.render(0);                   /* one frame before the fade */
+            canvas.classList.add("on");
+            t0 = now;
+          }
+          raf = requestAnimationFrame(loop);
+          return;
+        }
+
+        if (skip > 0) { skip--; }
+        else {
+          seen++;
+          if (dt > base * 1.45 + 2) late++;
+          if (seen >= WINDOW_FRAMES) {
+            if (late / seen > LATE_SHARE) { stepDown(); if (stopped) return; }
+            else { seen = 0; late = 0; }
+          }
+        }
+
+        acc += dt;
+        if (acc < FRAME_MS) { raf = requestAnimationFrame(loop); return; }
+        acc = Math.min(acc - FRAME_MS, FRAME_MS);
+
+        forest.walk += (walkTarget - forest.walk) * 0.06;
+        forest.par[0] += (parTarget[0] - forest.par[0]) * 0.045;
+        forest.par[1] += (parTarget[1] - forest.par[1]) * 0.045;
+        forest.render((now - t0) / 1000);
+        raf = requestAnimationFrame(loop);
+      }
+
       lastT = performance.now();
       raf = requestAnimationFrame(loop);
-    });
+    }
+
+    /* The poster is already on screen. The shader is compiled only once the
+       page has loaded and the browser is idle, so opening the page and the
+       first scroll never wait for it. */
+    function whenIdle() {
+      if ("requestIdleCallback" in window) requestIdleCallback(start, { timeout: 1500 });
+      else setTimeout(start, 300);
+    }
+    if (document.readyState === "complete") whenIdle();
+    else addEventListener("load", whenIdle, { once: true });
   })();
 
   /* ------------------------------------- copy-to-clipboard on <pre> */
