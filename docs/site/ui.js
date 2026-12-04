@@ -85,23 +85,28 @@
     var targets = links.map(function (a) {
       return document.querySelector(a.getAttribute("href"));
     });
-    var ticking = false;
+    var ticking = false, shownBest = -2;
 
+    /* Every read comes before the first write. A read that follows a write
+       makes the browser lay the whole page out on the spot, which cost up to
+       45 ms a frame on this long page. */
     function frame() {
       ticking = false;
       var y = window.scrollY || window.pageYOffset;
-      if (nav) nav.classList.toggle("solid", y > 90);
-      if (bar) {
-        var h = document.documentElement.scrollHeight - window.innerHeight;
-        bar.style.transform = "scaleX(" + (h > 0 ? Math.min(1, y / h) : 0) + ")";
-      }
+      var h = document.documentElement.scrollHeight - window.innerHeight;
       var best = -1, bestTop = -Infinity;
       for (var i = 0; i < targets.length; i++) {
         if (!targets[i]) continue;
         var top = targets[i].getBoundingClientRect().top - 140;
         if (top <= 0 && top > bestTop) { bestTop = top; best = i; }
       }
-      links.forEach(function (a, i) { a.classList.toggle("on", i === best); });
+
+      if (nav) nav.classList.toggle("solid", y > 90);
+      if (bar) bar.style.transform = "scaleX(" + (h > 0 ? Math.min(1, y / h) : 0) + ")";
+      if (best !== shownBest) {
+        shownBest = best;
+        links.forEach(function (a, i) { a.classList.toggle("on", i === best); });
+      }
     }
     addEventListener("scroll", function () {
       if (!ticking) { ticking = true; requestAnimationFrame(frame); }
@@ -185,11 +190,6 @@
       }, { threshold: 0.01 });
       io.observe(host);
 
-      addEventListener("scroll", function () {
-        /* scrolling walks the camera forward down the path */
-        walkTarget = (window.scrollY || 0) * 0.0085;
-      }, { passive: true });
-
       addEventListener("resize", function () {
         if (!stopped) forest.setScale(scaleFor(PIXEL_BUDGETS[level]));
       }, { passive: true });
@@ -255,6 +255,9 @@
         if (acc < FRAME_MS) { raf = requestAnimationFrame(loop); return; }
         acc = Math.min(acc - FRAME_MS, FRAME_MS);
 
+        /* scrolling walks the camera forward down the path; read here, where
+           the loop already runs only while the hero is on screen */
+        walkTarget = (window.scrollY || 0) * 0.0085;
         forest.walk += (walkTarget - forest.walk) * 0.06;
         forest.par[0] += (parTarget[0] - forest.par[0]) * 0.045;
         forest.par[1] += (parTarget[1] - forest.par[1]) * 0.045;
