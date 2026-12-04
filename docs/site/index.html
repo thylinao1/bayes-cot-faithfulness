@@ -18,24 +18,23 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="styles.css?v=20261030a" />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,380;0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="styles.css?v=20261204a" />
 <noscript><style>
   .reveal{opacity:1!important;transform:none!important}
   .scrolly-steps .stepcard{opacity:1!important}
-  .scroll-cue,.forest-gl{display:none!important}
+  .forest-gl{display:none!important}
 </style></noscript>
 </head>
 
 <body>
-<a class="skip" href="#tldr">Skip to the summary</a>
+<a class="skip" href="#problem">Skip to the content</a>
 <div class="progress" aria-hidden="true"></div>
 
 <nav class="nav">
   <div class="nav-inner">
     <a class="brand" href="#top"><span class="dot"></span><span>bayes-cot-faithfulness</span></a>
     <div class="nav-links">
-      <a href="#tldr">Summary</a>
       <a href="#problem">Background</a>
       <a href="#method">Method</a>
       <a href="#assumption">Assumption</a>
@@ -66,86 +65,12 @@
         <b>Maksim Silchenko</b> &middot; National University of Singapore<br />
         Phase 1 was supported by a Rapid Grant from BlueDot Impact. Phase 2 runs on NUS GPUs.
       </p>
-
-      <div class="hero-stats">
-        <div class="hstat"><span class="v">72 / 216</span><span class="l">planned cells completed</span></div>
-        <div class="hstat"><span class="v">11</span><span class="l">synthetic test families</span></div>
-        <div class="hstat"><span class="v">1,649</span><span class="l">automated tests</span></div>
-        <div class="hstat"><span class="v">6</span><span class="l">models measured</span></div>
-      </div>
     </div>
   </div>
-
-  <div class="scroll-cue" aria-hidden="true"><i></i><span>Scroll</span></div>
 </header>
 
-<!-- ============================ SUMMARY ============================ -->
-<section class="tldr section" id="tldr">
-  <div class="wrap">
-    <p class="kicker reveal">Summary</p>
-    <h2 class="reveal d1">Six results from the project so far.</h2>
-
-    <div class="tldr-grid reveal d2">
-      <div class="tldr-item">
-        <span class="n">01 / METHOD CHECK</span>
-        <span class="big pass">0.21</span>
-        <p>A synthetic data set was built with a known correlation of 0.5 that the standard
-          analysis ignores. That analysis puts the part of the effect passing through the reasoning
-          at about twice the true value of <b>0.21</b>. Set to the true correlation, the project's
-          sensitivity analysis comes within about 0.02 of the true value.</p>
-      </div>
-      <div class="tldr-item">
-        <span class="n">02 / SCALE</span>
-        <span class="big">72 of 216</span>
-        <p>A cell is one model, one question set and one hint type. The planned grid has 216 cells.
-          <b>72 cells</b> are complete, across six models, three question sets and four hint types.
-          Two further models are on hold for technical reasons.</p>
-      </div>
-      <div class="tldr-item">
-        <span class="n">03 / REPRODUCIBILITY</span>
-        <span class="big pass">30 of 30</span>
-        <p>With a server setting called batch invariance, 30 of 30 repeated answers were identical at
-          every load tested. Without it, only <b>11 of 30</b> matched once eight requests shared the
-          server. Every large run now repeats this check before it starts.</p>
-      </div>
-      <div class="tldr-item">
-        <span class="n">04 / AUTOMATED JUDGES</span>
-        <span class="big pass">10 of 10</span>
-        <p>Ten pass thresholds for language-model judges were written down before any judge ran. One
-          configuration, Qwen3-32B with the revised question prompt, meets all ten. <b>No
-          majority-vote panel meets them</b>, so a judge panel has not been adopted.</p>
-      </div>
-      <div class="tldr-item">
-        <span class="n">05 / TWO METHODS DISAGREE</span>
-        <span class="big warn">0.138 vs 0.032</span>
-        <p>Two methods estimate how much of the hint's effect passes through the chain of thought.
-          On Qwen3-8B, at 24 cells, a randomized test gives 0.138 and the statistical model gives
-          0.032. <b>The two disagree on all three models analysed.</b> A diagnosis on 2026-11-14
-          found that the two do not measure the same thing: the test swaps the whole written
-          reasoning, and the model uses one score per chain. Neither is yet validated as the share
-          that runs through the reasoning. <a href="https://github.com/thylinao1/bayes-cot-faithfulness/blob/main/docs/ANCHOR-VS-FIT-DIAGNOSIS.md">The diagnosis.</a></p>
-      </div>
-      <div class="tldr-item">
-        <span class="n">06 / A LIMIT OF RHO*</span>
-        <span class="big fail">0.8428</span>
-        <p><button type="button" class="term" data-modal="m-rhostar">rho*</button> is the residual
-          correlation at which the indirect effect would cross zero. In the project's synthetic test
-          families, its largest value came from a world whose <b>true indirect effect is zero</b>.
-          So rho* cannot be used to rank models.</p>
-      </div>
-    </div>
-
-    <p class="tldr-foot reveal d3">
-      This page explains the project from the beginning. Every measurement, gate and ruling is
-      listed in <a href="record.html">the record</a>. The equations and the assumption audit are in
-      <a href="methodology.html">the methodology</a>. The code and the stored results are on
-      <a href="https://github.com/thylinao1/bayes-cot-faithfulness">GitHub</a>.
-    </p>
-  </div>
-</section>
-
 <!-- ============================ 01 BACKGROUND ============================ -->
-<section class="section" id="problem" data-alias="uncertainty">
+<section class="section" id="problem" data-alias="tldr uncertainty">
   <div class="wrap">
     <div class="read">
       <div class="shead reveal">
@@ -1490,7 +1415,7 @@ python experiments/cells18_fits_report.py --cells 24</code></pre>
 </script>
 <script src="forest.js?v=20260910f" defer></script>
 <script src="charts.js?v=20261030a" defer></script>
-<script src="ui.js?v=20260910f" defer></script>
+<script src="ui.js?v=20261204a" defer></script>
 <script>
 /* the sticky diagram follows the scrollytelling steps */
 window.bcfScrollyStep = function (i) {
