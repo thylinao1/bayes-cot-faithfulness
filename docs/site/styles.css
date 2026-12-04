@@ -210,23 +210,62 @@ figure.reveal.in{transform:none}
   backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);
   opacity:0;pointer-events:none;transition:opacity .30s var(--ease)}
 .scrim.on{opacity:1;pointer-events:auto}
-.modal{position:fixed;z-index:81;left:50%;top:50%;width:min(660px,calc(100vw - 34px));
-  max-height:min(84vh,800px);overflow-y:auto;background:var(--paper);
-  border:1px solid var(--rule-2);border-radius:8px;padding:34px 34px 30px;
+/* The dialog itself does not scroll; its body does, so the close button
+   stays in reach while a long write-up scrolls beneath it. */
+.modal{--modal-h:min(84vh,800px);
+  position:fixed;z-index:81;left:50%;top:50%;width:min(660px,calc(100vw - 34px));
+  overflow:hidden;background:var(--paper);
+  border:1px solid var(--rule-2);border-radius:8px;
   box-shadow:0 30px 80px -28px rgba(10,20,15,.55);
   transform:translate(-50%,-46%) scale(.975);opacity:0;visibility:hidden;pointer-events:none;
   transition:opacity .30s var(--ease),transform .30s var(--ease),visibility 0s .30s}
+.modal.wide{width:min(860px,calc(100vw - 34px));--modal-h:min(88vh,940px)}
 .modal.on{opacity:1;visibility:visible;pointer-events:auto;
   transform:translate(-50%,-50%) scale(1);transition-delay:0s,0s,0s}
-.modal h3{margin:0 0 14px;font-size:1.5rem}
-.modal .kicker{text-align:left;margin-bottom:10px}
+.modal-body{max-height:var(--modal-h);overflow-y:auto;overscroll-behavior:contain;
+  padding:34px 34px 30px;-webkit-overflow-scrolling:touch}
+.modal-body:focus{outline:none}
+.modal h3{margin:0 0 14px;font-size:1.5rem;padding-right:30px}
+.modal .kicker,.modal p.kicker{text-align:left;margin-bottom:10px;font-size:11px;line-height:1.5;
+  color:var(--ink-4)}
+.modal .plate p.kicker{color:var(--night-ink-3)}
+.modal .fig-head p.kicker{margin:0}
+.modal .finding p.kicker{color:var(--clay);margin-bottom:12px;font-family:var(--font-mono);
+  letter-spacing:.15em}
 .modal p{font-size:1rem;line-height:1.6;color:var(--ink-2)}
 .modal p:last-child{margin-bottom:0}
-.modal-x{position:absolute;top:13px;right:15px;width:32px;height:32px;border:none;background:none;
+.modal-x{position:absolute;z-index:2;top:11px;right:13px;width:34px;height:34px;
+  border:1px solid transparent;background:var(--paper);
   cursor:pointer;color:var(--ink-4);font-size:21px;line-height:1;border-radius:50%;
-  transition:background .2s,color .2s}
-.modal-x:hover{background:var(--paper-3);color:var(--ink)}
-@media (max-width:560px){.modal{padding:28px 22px 24px}}
+  transition:background .2s,color .2s,border-color .2s,transform .2s var(--ease)}
+.modal-x:hover{background:var(--paper-3);color:var(--ink);border-color:var(--rule-2)}
+.modal-x:active{transform:scale(.92)}
+@media (max-width:560px){
+  /* on a phone the dialog is a sheet that rises from the bottom edge */
+  .modal,.modal.wide{left:0;right:0;top:auto;bottom:0;width:100%;--modal-h:92vh;
+    border-radius:12px 12px 0 0;border-bottom:0;transform:translateY(32px)}
+  .modal.on{transform:none}
+  .modal-body{padding:30px 20px 26px}
+}
+@supports (height:1svh){@media (max-width:560px){.modal,.modal.wide{--modal-h:92svh}}}
+@media (prefers-reduced-motion:reduce){.scrim,.modal{transition:none}}
+
+/* write-ups opened from the results index */
+.modal .pop-lead{font-size:.93rem;line-height:1.55;color:var(--ink-3);
+  border-left:2px solid var(--rule-2);padding-left:14px;margin:0 0 20px}
+.modal .pop-lead b{color:var(--ink-2)}
+.modal.wide .modal-body>p b{color:var(--ink)}
+.modal h4.pop-sub{margin:30px 0 10px;font-size:1.14rem}
+.modal p.small{font-size:.895rem;line-height:1.55;color:var(--ink-3)}
+.modal p.note{font-size:.885rem;line-height:1.55;color:var(--ink-3)}
+.modal .plate p.note{color:var(--night-ink-2)}
+.modal .plate{margin:26px 0}
+.modal .plate:last-child{margin-bottom:0}
+.modal .finding{margin:26px 0;padding:22px 24px}
+.modal .exp-list{font-size:.97rem}
+.modal .model-rows .tablewrap{margin:12px 0 18px}
+.modal .model-rows td.num{white-space:normal;min-width:8.6em}
+.modal .model-rows th,.modal .model-rows td{padding-inline:11px}
 
 .term:focus-visible,a:focus-visible,button:focus-visible,summary:focus-visible{
   outline:2px solid var(--moss);outline-offset:3px;border-radius:2px}
@@ -428,7 +467,7 @@ tbody tr:hover td{background:var(--band)}
 .scrolly-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.06fr);gap:clamp(28px,4vw,64px);
   align-items:start}
 .scrolly-sticky{position:sticky;top:88px;align-self:start}
-.scrolly-steps>div{min-height:74svh;display:flex;align-items:center}
+.scrolly-steps>div{min-height:62svh;display:flex;align-items:center}
 .scrolly-steps .stepcard{background:#fff;border:1px solid var(--rule);border-radius:6px;
   padding:26px 26px;box-shadow:var(--shadow-card);opacity:.34;
   transform:translateY(10px);transition:opacity .5s var(--ease),transform .5s var(--ease)}
@@ -445,20 +484,90 @@ tbody tr:hover td{background:var(--band)}
   .scrolly-steps .stepcard{opacity:1;transform:none}
 }
 
-/* ---------- FAQ ---------- */
-.faq details{border-bottom:1px solid var(--rule);padding:0}
-.faq details summary{list-style:none;cursor:pointer;padding:19px 34px 19px 0;position:relative;
+/* ---------- FAQ, and the drop-downs that share its look ---------- */
+.faq details,details.fold{border-bottom:1px solid var(--rule);padding:0}
+details.fold{border-top:1px solid var(--rule);margin:30px 0 0}
+details.fold+details.fold{border-top:0;margin-top:0}
+.faq details summary,details.fold summary{list-style:none;cursor:pointer;padding:19px 34px 19px 0;
+  position:relative;
   font-family:var(--font-display);font-size:1.06rem;font-weight:600;color:var(--ink);
   letter-spacing:-.008em;transition:color .18s}
-.faq details summary::-webkit-details-marker{display:none}
-.faq details summary:hover{color:var(--moss-deep)}
-.faq details summary::after{content:"";position:absolute;right:6px;top:26px;width:9px;height:9px;
+.faq details summary::-webkit-details-marker,details.fold summary::-webkit-details-marker{display:none}
+.faq details summary:hover,details.fold summary:hover{color:var(--moss-deep)}
+.faq details summary:active,details.fold summary:active{color:var(--moss)}
+.faq details summary::after,details.fold summary::after{content:"";position:absolute;right:6px;top:26px;
+  width:9px;height:9px;
   border-right:1.5px solid var(--ink-3);border-bottom:1.5px solid var(--ink-3);
   transform:rotate(45deg);transition:transform .26s var(--ease)}
-.faq details[open] summary::after{transform:rotate(-135deg);top:30px}
+.faq details summary:hover::after,details.fold summary:hover::after{border-color:var(--moss-deep)}
+.faq details[open] summary::after,details.fold[open] summary::after{transform:rotate(-135deg);top:30px}
 .faq details .a{padding:0 0 22px;font-size:.96rem;line-height:1.6;color:var(--ink-2);max-width:66ch}
-.faq details .a>*:first-child{margin-top:0}
-.faq details .a>*:last-child{margin-bottom:0}
+.faq details .a>*:first-child,details.fold .a>*:first-child{margin-top:0}
+.faq details .a>*:last-child,details.fold .a>*:last-child{margin-bottom:0}
+details.fold .a{padding:2px 0 26px}
+details.fold .a .plate{margin:22px 0 4px}
+details.fold .a .tl{margin:8px 0 0}
+details.fold [id]{scroll-margin-top:84px}
+details.fold .a .plate.bleed{margin-inline:0;max-width:100%}
+
+/* ---------- results: links into the write-ups ---------- */
+.pop-link{appearance:none;-webkit-appearance:none;display:inline-flex;align-items:center;gap:9px;
+  margin:2px 0 6px;padding:8px 14px 8px 13px;border:1px solid var(--moss-soft);border-radius:4px;
+  background:#fff;color:var(--moss-deep);cursor:pointer;
+  font-family:var(--font-mono);font-size:11px;letter-spacing:.09em;text-transform:uppercase;
+  box-shadow:var(--shadow-card);
+  transition:background .22s var(--ease),border-color .22s,transform .22s var(--ease)}
+.pop-link::after{content:"";width:6px;height:6px;flex:none;
+  border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;
+  transform:rotate(-45deg);transition:transform .22s var(--ease)}
+.pop-link:hover{background:var(--moss-wash);border-color:var(--moss);transform:translateY(-1px)}
+.pop-link:hover::after{transform:translateX(2px) rotate(-45deg)}
+.pop-link:active{transform:translateY(0) scale(.98)}
+.pop-links{display:flex;flex-wrap:wrap;gap:10px;margin:4px 0 8px}
+
+/* ---------- results: the index of every experiment ---------- */
+.xi{margin-top:clamp(52px,5vw,84px)}
+.xi>h3{margin:0 0 4px}
+.xi-group{margin-top:30px;scroll-margin-top:84px}
+.xi-group>h4{font-family:var(--font-mono);font-size:11px;letter-spacing:.13em;text-transform:uppercase;
+  font-weight:500;color:var(--ink-3);margin:0 0 12px;padding-bottom:9px;border-bottom:1px solid var(--rule-2)}
+.xi-list{list-style:none;margin:0;padding:0;display:grid;gap:10px;
+  grid-template-columns:repeat(auto-fill,minmax(min(100%,430px),1fr))}
+.xi-row{appearance:none;-webkit-appearance:none;width:100%;height:100%;margin:0;cursor:pointer;
+  display:grid;grid-template-columns:2.1em minmax(0,1fr) 14px;gap:12px;align-items:center;
+  text-align:left;font:inherit;color:inherit;background:#fff;
+  border:1px solid var(--rule);border-left:3px solid var(--rule-2);border-radius:6px;
+  padding:13px 16px 13px 14px;box-shadow:var(--shadow-card);
+  transition:transform .3s var(--ease),box-shadow .3s var(--ease),border-color .2s}
+.xi-row.v-pass{border-left-color:var(--moss)}
+.xi-row.v-warn{border-left-color:var(--gold-bright)}
+.xi-row:hover{transform:translateY(-2px);border-color:var(--rule-2);
+  box-shadow:0 2px 4px rgba(20,30,25,.05),0 18px 36px -24px rgba(20,30,25,.42)}
+.xi-row.v-pass:hover{border-left-color:var(--moss)}
+.xi-row.v-warn:hover{border-left-color:var(--gold-bright)}
+.xi-row:active{transform:translateY(0) scale(.992);box-shadow:var(--shadow-card)}
+.xi-row:focus-visible{outline:2px solid var(--moss);outline-offset:3px;border-radius:6px}
+.xi-n{font-family:var(--font-mono);font-size:12.5px;color:var(--ink-4);
+  font-variant-numeric:tabular-nums lining-nums;align-self:start;padding-top:2px}
+.xi-b{display:block;min-width:0}
+.xi-t{display:block;font-family:var(--font-display);font-size:1rem;line-height:1.3;
+  font-weight:500;color:var(--ink);letter-spacing:-.006em;transition:color .18s}
+.xi-r{display:block;margin-top:4px;font-size:.86rem;line-height:1.45;color:var(--ink-3)}
+.xi-row::after{content:"";width:7px;height:7px;justify-self:end;
+  border-right:1.5px solid var(--ink-4);border-bottom:1.5px solid var(--ink-4);
+  transform:rotate(-45deg);transition:transform .26s var(--ease),border-color .2s}
+.xi-row:hover .xi-t{color:var(--moss-deep)}
+.xi-row:hover::after{border-color:var(--moss);transform:translateX(3px) rotate(-45deg)}
+@media (prefers-reduced-motion:reduce){
+  .xi-row,.xi-row::after,.pop-link,.pop-link::after{transition:none}
+  .xi-row:hover,.pop-link:hover{transform:none}
+}
+
+/* results: the headline blocks */
+.res-h{margin-top:clamp(40px,3.6vw,58px)}
+#experiments .read>h3{margin-bottom:12px}
+#experiments .wide .tablewrap{margin-top:18px}
+#experiments .wide>.note{margin-top:-6px}
 
 /* ---------- code ---------- */
 pre{background:var(--night);color:var(--night-ink);border-radius:5px;padding:18px 20px;
