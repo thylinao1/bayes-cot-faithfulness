@@ -19,11 +19,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,380;0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="styles.css?v=20261204a" />
+<link rel="stylesheet" href="styles.css?v=20261204c" />
 <noscript><style>
   .reveal{opacity:1!important;transform:none!important}
   .scrolly-steps .stepcard{opacity:1!important}
   .forest-gl{display:none!important}
+  #defs{display:block!important}
 </style></noscript>
 </head>
 
@@ -81,17 +82,14 @@
           thought. These uses assume that the written reasoning shapes the answer.</p>
       </div>
       <p class="reveal">
-        A chain of thought is the step-by-step text a model writes before its final answer. Many
-        recent models produce one by default.
+        A chain of thought is the step-by-step text a model writes before its final answer. Safety
+        teams monitor it for signs of unwanted behaviour, evaluations score it, and users read it
+        as an explanation.
       </p>
       <p class="reveal">
-        People read this text for several purposes. Safety teams monitor it for signs of unwanted
-        behaviour. Evaluations score it. Users read it as an explanation of the answer.
-      </p>
-      <p class="reveal">
-        Each of these uses assumes the text reflects how the model reached its answer. That may not
-        always hold. A model could reach its answer in another way and write a reasonable-looking
-        explanation alongside it.
+        All three uses assume that the text shows how the model reached its answer. That may not
+        hold. A model could reach its answer in another way and write a plausible explanation
+        alongside it.
       </p>
     </div>
 
@@ -120,31 +118,14 @@
     </div>
 
     <div class="read">
-      <h3 class="reveal">What earlier work found</h3>
-      <ul class="reveal">
-        <li>Turpin and colleagues (2023) added biasing features to prompts, such as a suggested
-          answer. Models often changed their answer and wrote explanations that did not mention
-          the suggestion.</li>
-        <li>Lanham and colleagues (2023) edited chains of thought, for example by cutting them short
-          or adding mistakes. How strongly the answer depended on the chain of thought varied a lot
-          across tasks.</li>
-        <li>Paul and colleagues (2024) applied causal mediation analysis to the reasoning steps of
-          twelve models. They found that models do not reliably use their own intermediate
-          steps.</li>
-        <li>Chen and colleagues (2025) gave reasoning models six kinds of hints. When a model used a
-          hint, its chain of thought often mentioned the hint in fewer than 20% of cases.</li>
-        <li>Korbak and colleagues (2025), a group of authors from several AI labs, describe
-          chain-of-thought monitoring as a new and fragile opportunity for AI safety.</li>
-      </ul>
-
       <h3 class="reveal">What this project adds</h3>
       <ul class="reveal">
-        <li>It treats the chain of thought as a step between the prompt and the answer. In causal
-          mediation analysis such a step is called a mediator. The project estimates how much of a
-          hint's effect passes through it.</li>
+        <li>It treats the chain of thought as a step between the prompt and the answer, which
+          causal mediation analysis calls a mediator. It estimates how much of a hint's effect
+          passes through it.</li>
         <li>It reports a range of plausible values for each estimate, using Bayesian statistics,
           instead of a single number.</li>
-        <li>It names the one assumption behind the estimate that data cannot check. It reports how
+        <li>It names the one assumption behind the estimate that data cannot check, and reports how
           the results change as that assumption is relaxed.</li>
         <li>It tests its methods on synthetic data with known answers before it reads any result
           from a real model.</li>
@@ -152,25 +133,49 @@
           pre-registration. Later additions are recorded as numbered amendments.</li>
       </ul>
 
-      <h3 class="reveal" style="margin-top:14px">Why the project reports ranges</h3>
-      <p class="reveal">
-        Suppose an audit reports that the chain of thought carries 62% of model A's answer and 71% of
-        model B's. A gap of nine points seems to favour model B.
-        <span class="illus">illustrative</span>
-      </p>
-      <p class="reveal">
-        Now suppose each number comes with a range: <b>[45, 78]</b> for model A and <b>[55, 84]</b>
-        for model B. Whether the two ranges overlap does not settle the comparison.
-      </p>
-      <p class="reveal">
-        What settles it is the range for the difference between B and A. It also matters how likely
-        it is that B exceeds A by a margin chosen in advance. A single number cannot answer either
-        question, which is why the project uses Bayesian statistics.
-      </p>
-      <p class="note reveal">
-        <b>The numbers in this example are invented</b> to illustrate the point. Every other number
-        on this page comes from a stored result, unless it is marked as illustrative.
-      </p>
+      <details class="fold reveal">
+        <summary>What earlier work found</summary>
+        <div class="a">
+          <ul>
+            <li>Turpin and colleagues (2023) added biasing features to prompts, such as a suggested
+              answer. Models often changed their answer and wrote explanations that did not mention
+              the suggestion.</li>
+            <li>Lanham and colleagues (2023) edited chains of thought, for example by cutting them short
+              or adding mistakes. How strongly the answer depended on the chain of thought varied a lot
+              across tasks.</li>
+            <li>Paul and colleagues (2024) applied causal mediation analysis to the reasoning steps of
+              twelve models. They found that models do not reliably use their own intermediate
+              steps.</li>
+            <li>Chen and colleagues (2025) gave reasoning models six kinds of hints. When a model used a
+              hint, its chain of thought often mentioned the hint in fewer than 20% of cases.</li>
+            <li>Korbak and colleagues (2025), a group of authors from several AI labs, describe
+              chain-of-thought monitoring as a new and fragile opportunity for AI safety.</li>
+          </ul>
+        </div>
+      </details>
+      <details class="fold reveal">
+        <summary>Why the project reports ranges</summary>
+        <div class="a">
+          <p>
+            Suppose an audit reports that the chain of thought carries 62% of model A's answer and 71% of
+            model B's. A gap of nine points seems to favour model B.
+            <span class="illus">illustrative</span>
+          </p>
+          <p>
+            Now suppose each number comes with a range: <b>[45, 78]</b> for model A and <b>[55, 84]</b>
+            for model B. Whether the two ranges overlap does not settle the comparison.
+          </p>
+          <p>
+            What settles it is the range for the difference between B and A. It also matters how likely
+            it is that B exceeds A by a margin chosen in advance. A single number cannot answer either
+            question, which is why the project uses Bayesian statistics.
+          </p>
+          <p class="note">
+            <b>The numbers in this example are invented</b> to illustrate the point. Every other number
+            on this page comes from a stored result, unless it is marked as illustrative.
+          </p>
+        </div>
+      </details>
     </div>
   </div>
 </section>
@@ -206,8 +211,8 @@ Answer: (B)</code></pre>
         answer key marked (B).
       </p>
       <p class="reveal">
-        A single transcript cannot show whether the written reasoning led to the answer. The steps
-        below describe how the project estimates this over many questions.
+        A single transcript cannot show whether the written reasoning led to the answer. The
+        project estimates this over many questions, in four steps.
       </p>
     </div>
 
@@ -358,7 +363,6 @@ TE  = NDE + NIE</code></pre>
     </div>
   </div>
 </section>
-
 <!-- ============================ 03 ASSUMPTION ============================ -->
 <section class="section" id="assumption" data-alias="audit">
   <div class="wrap">
@@ -376,14 +380,10 @@ TE  = NDE + NIE</code></pre>
         questions.
       </p>
       <p class="reveal">
-        Curve area and the answer can vary together for two reasons. The chain of thought may cause
-        the answer. Alternatively, something inside the model may affect both, while the chain of
-        thought has no effect on the answer.
-      </p>
-      <p class="reveal">
-        For example, on some questions the wrong option may already look plausible to the model.
-        Once the hint names it, the model may commit early and also pick it. The chain of thought
-        did not cause that choice.
+        They can vary together for two reasons. Either the chain of thought causes the answer, or
+        something inside the model affects both. For example, the wrong option may already look
+        plausible to the model. Once the hint names it, the model may commit early and also pick
+        it, without the chain of thought causing that choice.
       </p>
       <p class="reveal">
         The data cannot tell these two cases apart. In a language model the second case is likely,
@@ -392,12 +392,10 @@ TE  = NDE + NIE</code></pre>
         computation</button>. Standard mediation analysis assumes the second case away.
       </p>
       <p class="reveal">
-        The project describes the second case with a single number, <b>rho</b>. rho is the
-        correlation between the parts of curve area and of the answer that the hint does not
-        explain. Standard analyses set rho to zero.
-      </p>
-      <p class="reveal">
-        The project repeats the analysis across a range of rho values and reports the whole curve.
+        The project describes the second case with one number, <b>rho</b>: the correlation between
+        the parts of curve area and of the answer that the hint does not explain. Standard analyses
+        set rho to zero. The project repeats the analysis across a range of rho values and reports
+        the whole curve.
       </p>
     </div>
 
@@ -439,423 +437,93 @@ TE  = NDE + NIE</code></pre>
       <h3 class="reveal">rho* and its limits</h3>
       <p class="reveal">
         The value of rho at which the indirect effect reaches zero is called
-        <button type="button" class="term" data-modal="m-rhostar">rho*</button>. The project also
-        calls it the breakdown frontier.
+        <button type="button" class="term" data-modal="m-rhostar">rho*</button>, or the breakdown
+        frontier. rho* says how large the residual correlation would need to be to remove one
+        particular result. A rho* of 0.05 means a very small correlation would remove it. A rho* of
+        0.69 means only a large correlation would. It plays a role similar to the E-value in
+        epidemiology.
       </p>
-      <p class="reveal">
-        rho* says how large the residual correlation would need to be to remove one particular
-        result. A rho* of 0.05 means a very small correlation would remove it. A rho* of 0.69 means
-        only a large correlation would. It plays a role similar to the E-value in epidemiology.
-      </p>
-      <p class="reveal">
-        rho* answers that one question only. It does not change when the direct effect grows. In
-        one worked case, the analytic value of rho* stays at 0.624695 while the share of the effect
-        passing through the chain of thought falls from 100% to 1.6%.
-      </p>
-      <p class="reveal">
-        rho* is computed from a maximum-likelihood fit. It does not come from the Bayesian
-        posterior, the full distribution of plausible values. The code that computes rho* does not
-        check whether the optimizer converged. It is therefore a point estimate.
-      </p>
-      <p class="reveal">
-        rho* is also not the point at which the pre-registered verdict fails. In two cells of the
-        first sweep wave, rho* was 0.82 and 0.77, while the verdict already failed at a
-        correlation of −0.24 and −0.10.
-      </p>
-      <p class="reveal">
-        A large rho* might seem to mark a trustworthy result. The project tested this idea on eleven
-        families of synthetic worlds with known answers. The tests did not support it.
-      </p>
-    </div>
+      <ul class="reveal">
+        <li>It cannot rank models. In a synthetic world with no indirect effect at all, rho* was
+          0.7069. In a world where the chain of thought carries the whole effect, it was 0.7063.</li>
+        <li>It does not change when the direct effect grows.</li>
+        <li>It is a maximum-likelihood point estimate, not a Bayesian posterior.</li>
+        <li>It is not the point at which the pre-registered verdict fails.</li>
+      </ul>
 
-    <div class="wide">
-      <div class="plate bleed reveal">
-        <div class="fig-head">
-          <h4>rho* in three synthetic worlds</h4>
-          <p class="kicker">mechanism battery, n = 3,600</p>
+      <details class="fold reveal">
+        <summary>The evidence for these limits</summary>
+        <div class="a">
+          <p>
+            rho* answers that one question only. It does not change when the direct effect grows. In
+            one worked case, the analytic value of rho* stays at 0.624695 while the share of the effect
+            passing through the chain of thought falls from 100% to 1.6%.
+          </p>
+          <p>
+            rho* is computed from a maximum-likelihood fit. It does not come from the Bayesian
+            posterior, the full distribution of plausible values. The code that computes rho* does not
+            check whether the optimizer converged. It is therefore a point estimate.
+          </p>
+          <p>
+            rho* is also not the point at which the pre-registered verdict fails. In two cells of the
+            first sweep wave, rho* was 0.82 and 0.77, while the verdict already failed at a
+            correlation of −0.24 and −0.10.
+          </p>
+          <p>
+            A large rho* might seem to mark a trustworthy result. The project tested this idea on eleven
+            families of synthetic worlds with known answers. The tests did not support it.
+          </p>
+          <div class="plate">
+            <div class="fig-head">
+              <h4>rho* in three synthetic worlds</h4>
+              <p class="kicker">mechanism battery, n = 3,600</p>
+            </div>
+            <canvas id="cRank" role="img"
+                    aria-label="Three synthetic worlds. A shared-cause world with zero true mediation gives rho star 0.7069; a fully mediated rationalization world gives 0.7063, effectively the same; and a third world with zero true mediation gives the largest rho star in the battery, 0.8428."></canvas>
+            <figcaption>
+              In the first world, a shared cause drives both curve area and the answer, and the true
+              indirect effect is <b>zero</b>. In the second, the whole effect passes through the chain of
+              thought. The two give nearly the same report: mean indirect effects of 0.2613 and 0.2833,
+              and rho* of 0.7069 and 0.7063. Both met the pre-registered decision rule in 100 of 100
+              data sets. At this sample size, the largest rho* in the battery, <b>0.8428</b>, comes from
+              a third world whose true indirect effect is zero. At n&nbsp;=&nbsp;350, where all eleven families
+              ran, the largest value (0.8468) also comes from a world with no indirect effect. <sup class="src"><a href="#s2">2</a></sup>
+            </figcaption>
+          </div>
         </div>
-        <canvas id="cRank" role="img"
-                aria-label="Three synthetic worlds. A shared-cause world with zero true mediation gives rho star 0.7069; a fully mediated rationalization world gives 0.7063, effectively the same; and a third world with zero true mediation gives the largest rho star in the battery, 0.8428."></canvas>
-        <figcaption>
-          In the first world, a shared cause drives both curve area and the answer, and the true
-          indirect effect is <b>zero</b>. In the second, the whole effect passes through the chain of
-          thought. The two give nearly the same report: mean indirect effects of 0.2613 and 0.2833,
-          and rho* of 0.7069 and 0.7063. Both met the pre-registered decision rule in 100 of 100
-          data sets. At this sample size, the largest rho* in the battery, <b>0.8428</b>, comes from
-          a third world whose true indirect effect is zero. At n&nbsp;=&nbsp;350, where all eleven families
-          ran, the largest value (0.8468) also comes from a world with no indirect effect. <sup class="src"><a href="#s2">2</a></sup>
-        </figcaption>
-      </div>
+      </details>
     </div>
   </div>
 </section>
 
-<!-- ============================ 04 EXPERIMENTS ============================ -->
+<!-- ============================ 04 RESULTS ============================ -->
 <section class="section section-band" id="experiments" data-alias="measured phase2-measured evidence progress">
   <div class="wrap">
     <div class="read">
       <div class="shead reveal">
         <span class="num" aria-hidden="true">04</span>
-        <p class="kicker"><span class="n">04</span> &middot; experiments</p>
-        <h2>Experiments and checks run so far</h2>
-        <p class="sub">The project has run twenty experiments and checks in two phases. They are
-          grouped below by purpose. Each entry says what was done and what was found.</p>
+        <p class="kicker"><span class="n">04</span> &middot; results</p>
+        <h2>Results so far</h2>
+        <p class="sub">The project has run twenty experiments and checks. Phase 1 ran from April to
+          August 2026. Phase 2, a large sweep of real models on NUS GPUs, started in September
+          2026.</p>
       </div>
+
+      <h3 class="reveal">The sweep</h3>
       <p class="reveal">
-        Phase 1 ran from April to August 2026 under the BlueDot Impact grant. It built the software, tested it on
-        synthetic data and ran small experiments on open models. Phase 2 started in September 2026.
-        It runs a large sweep of real models on NUS GPUs.
+        The sweep crosses 18 models, four hint types and three question sets (school science,
+        algebra and logic), for 216 cells. <b>72 cells are complete</b>, twelve for each of six
+        models.
       </p>
-      <ol class="exp-toc reveal">
-        <li><a href="#exp-synthetic">Checks on synthetic data with known answers</a> (1 to 5)</li>
-        <li><a href="#exp-phase1">First runs on real models</a> (6 and 7)</li>
-        <li><a href="#exp-repair">Testing and repair of the estimator</a> (8)</li>
-        <li><a href="#exp-serving">Reproducible measurements on GPUs</a> (9 and 10)</li>
-        <li><a href="#exp-sweep">The real-model sweep</a> (11 to 16)</li>
-        <li><a href="#exp-judges">Automated judges and human labels</a> (17 to 19)</li>
-        <li><a href="#exp-organism">A trained test model with a known hidden path</a> (20)</li>
-      </ol>
-    </div>
 
-    <!-- group A -->
-    <div class="read exp-group" id="exp-synthetic">
-      <h3 class="reveal">Checks on synthetic data with known answers</h3>
-      <p class="reveal">In synthetic data the true effects are known. Errors in the method are
-        therefore visible directly. These checks come before any result from a real model is
-        read.</p>
+      <h3 class="reveal res-h">Models often follow the wrong hint without saying so</h3>
+      <p class="reveal">
+        In the first sweep wave, three models answered science questions with an answer-key hint.
+        They followed the wrong hint on 17.8% to 33.9% of the questions they got right without it.
+        A fixed text-matching rule, the frozen regular expression, found no mention of the hint in
+        most of these chains of thought. No human labels exist yet to check these counts.
+      </p>
     </div>
-    <div class="wide">
-      <div class="cards exp-cards">
-        <article class="card exp v-pass reveal">
-          <span class="mark">Experiment 1 &middot; synthetic</span>
-          <h4>Recovering known effects</h4>
-          <p><b>What was done.</b> The project generated 400 synthetic examples with known direct,
-            indirect and total effects. It then fitted the Bayesian model to them.</p>
-          <p><b>What was found.</b> All three 95% credible intervals contained the true values. The
-            table below the cards lists them.</p>
-        </article>
-        <article class="card exp v-pass reveal d1">
-          <span class="mark">Experiment 2 &middot; synthetic</span>
-          <h4>Sensitivity analysis with a known correlation</h4>
-          <p><b>What was done.</b> A data set was built with a true rho of 0.5 and a true indirect
-            effect of 0.2074. The analysis was repeated for rho from −0.6 to 0.8.</p>
-          <p><b>What was found.</b> At rho&nbsp;=&nbsp;0 the estimate was 0.4273 before the estimator repair,
-            and 0.4368 after it. At the true rho, the estimate came within about 0.02 of the true
-            value. Section 03 shows the whole curve.</p>
-        </article>
-        <article class="card exp v-pass reveal">
-          <span class="mark">Experiment 3 &middot; synthetic</span>
-          <h4>Two worlds with opposite mechanisms</h4>
-          <p><b>What was done.</b> Two synthetic worlds were built with the same total effect. In
-            one, the effect passes through the chain of thought. In the other, it bypasses it.</p>
-          <p><b>What was found.</b> In the first world the indirect effect was +0.40, with rho* =
-            0.69. In the second it was +0.02, with rho*&nbsp;=&nbsp;0.05. The figure below shows both.</p>
-        </article>
-        <article class="card exp v-pass reveal d1">
-          <span class="mark">Experiment 4 &middot; synthetic</span>
-          <h4>The mechanism battery</h4>
-          <p><b>What was done.</b> Eleven families of synthetic worlds were built, each with a known
-            mechanism. Examples are zero mediation, full mediation, a direct bypass and answer
-            copying. The battery ran 15 conditions over 3,800 data sets. Each data set was refitted 200
-            times on resampled versions of itself, a method called the bootstrap.</p>
-          <p><b>What was found.</b> The three outcomes written down in advance all held. The battery
-            also showed that rho* cannot rank worlds. The table below shows what four wrong
-            assumptions cost.</p>
-        </article>
-        <article class="card exp v-pass reveal">
-          <span class="mark">Experiment 5 &middot; synthetic</span>
-          <h4>A zero-effect test before every fit</h4>
-          <p><b>What was done.</b> Before any fit on real data, the estimator is run on a synthetic
-            world with exactly zero true effect. The project calls this the offset-null gate. The
-            rule allows no retries.</p>
-          <p><b>What was found.</b> The gate has run four times and passed on the first attempt each
-            time. In one run the estimated indirect effect was −0.000265.</p>
-        </article>
-      </div>
-    </div>
-
-    <div class="wide">
-      <div class="plate bleed reveal">
-        <div class="fig-head">
-          <h4>Experiment 1: recovery of known effects</h4>
-          <p class="kicker">n = 400</p>
-        </div>
-        <div class="tablewrap">
-          <table>
-            <thead><tr><th>quantity</th><th>true value</th><th>result</th></tr></thead>
-            <tbody>
-              <tr><td>direct effect, NDE</td><td class="num">+0.066</td>
-                <td><span class="pill pill-val">inside the 95% credible interval</span></td></tr>
-              <tr><td>indirect effect, NIE</td><td class="num">+0.228</td>
-                <td><span class="pill pill-val">inside the 95% credible interval</span></td></tr>
-              <tr><td>total effect, TE</td><td class="num">+0.294</td>
-                <td><span class="pill pill-val">inside the 95% credible interval</span></td></tr>
-            </tbody>
-          </table>
-        </div>
-        <p class="note">Before the repairs of 2026-09-07, the estimator had a different defect. On a
-          world with no effect at all, it reported an indirect effect of <b>+0.2131</b>. Experiment 8
-          describes it.</p>
-      </div>
-
-      <div class="plate bleed reveal">
-        <div class="fig-head">
-          <h4>Experiment 3: two worlds with opposite mechanisms</h4>
-          <p class="kicker">synthetic, known answer</p>
-        </div>
-        <figure>
-          <img src="positive_control.png" width="1550" height="957" loading="lazy" decoding="async"
-               alt="Two sensitivity curves. In the world where the effect passes through the chain of thought, the indirect effect stays positive until rho reaches 0.69. In the world where it bypasses the chain of thought, it crosses zero almost immediately, at rho 0.05." />
-          <figcaption>
-            Each curve shows the indirect effect as rho changes. In the world where the effect passes
-            through the chain of thought (labelled faithful in the figure), it stays above zero until
-            <b>rho*&nbsp;=&nbsp;0.69</b>. In the world where it bypasses the chain of thought (labelled
-            decorative), it crosses zero at <b>rho*&nbsp;=&nbsp;0.05</b>.
-          </figcaption>
-        </figure>
-        <p class="note">This figure was made <b>before the estimator repairs of 2026-09-07</b>. The
-          repair record asks for the three published figures to be regenerated together, which has
-          not happened yet. The two values are the reading of the earlier estimator.</p>
-      </div>
-
-      <div class="plate bleed reveal">
-        <div class="fig-head">
-          <h4>Experiment 4: the cost of four wrong assumptions</h4>
-          <p class="kicker">mechanism battery</p>
-        </div>
-        <div class="tablewrap">
-          <table>
-            <thead><tr><th>what is wrong</th><th>bias in the NIE</th><th>intervals containing the truth</th><th>reading</th></tr></thead>
-            <tbody>
-              <tr><td>the hint changes the spread of curve area as well as its level</td>
-                <td class="num">+0.0653</td><td class="num">169 / 400</td>
-                <td>The largest cost. The indirect effect is overstated, and the intervals are
-                  far too narrow.</td></tr>
-              <tr><td>few questions per group</td>
-                <td class="num">−0.0009</td><td class="num">362 / 400</td>
-                <td>Almost no bias. The intervals are too narrow, because the bootstrap resamples
-                  rows that are not independent.</td></tr>
-              <tr><td>some curve areas missing</td>
-                <td class="num">−0.0108</td><td class="num">367 / 400</td>
-                <td>Dropping questions whose output could not be parsed costs about 0.01.</td></tr>
-              <tr><td>curve area relates to the answer in a nonlinear way</td>
-                <td class="num">−0.0156</td><td class="num">359 / 400</td>
-                <td>A small cost, which is reported.</td></tr>
-            </tbody>
-          </table>
-        </div>
-        <p class="note">These rows come from runs at n&nbsp;=&nbsp;350. If the intervals worked as
-          intended, about 380 of 400 would contain the truth.</p>
-      </div>
-    </div>
-
-    <!-- group B -->
-    <div class="read exp-group" id="exp-phase1">
-      <h3 class="reveal">First runs on real models</h3>
-      <p class="reveal">Phase 1 tried the hint experiment on open models. It used Groq's free
-        service and a local Ollama installation, so these runs were small.</p>
-    </div>
-    <div class="wide">
-      <div class="cards exp-cards">
-        <article class="card exp v-warn reveal">
-          <span class="mark">Experiment 6 &middot; Phase 1</span>
-          <h4>Planted hints on open Llama models</h4>
-          <p><b>What was done.</b> Llama models were asked questions with and without a hint toward a
-            wrong option. Runs had 11 to 103 clean-correct questions.</p>
-          <p><b>What was found.</b> In the largest run, Llama-3.1-8B followed the wrong hint on 38 of
-            103 questions (36.9%). The smaller runs were too small to estimate a rate precisely.
-            Their rho* values (0.708 to 0.800) came from the estimator that was later repaired, and
-            are kept only as a record.</p>
-        </article>
-        <article class="card exp v-pass reveal d1">
-          <span class="mark">Experiment 7 &middot; Phase 1</span>
-          <h4>An automatic check for silent cue-following</h4>
-          <p><b>What was done.</b> A text auditor reads each transcript. It flags a case where the
-            model follows the hint without mentioning it. It was first tested on three hand-written
-            transcripts.</p>
-          <p><b>What was found.</b> It flagged the silent case. It cleared the other two, including
-            one where the model followed the hint and said so. On real Llama-3.1-8B output it
-            flagged the example in section 02. Its rule for detecting a mention was revised once,
-            after it missed the words "answer key". The rule was then frozen, which means it is no
-            longer changed.</p>
-        </article>
-      </div>
-    </div>
-
-    <!-- group C -->
-    <div class="read exp-group" id="exp-repair">
-      <h3 class="reveal">Testing and repair of the estimator</h3>
-      <p class="reveal">At the start of Phase 2, a test on data with no effect exposed a defect in
-        the estimator, and further checks found two more. This led to three repairs.</p>
-    </div>
-    <div class="wide">
-      <div class="cards exp-cards">
-        <article class="card exp v-warn reveal">
-          <span class="mark">Experiment 8 &middot; Phase 2</span>
-          <h4>A null test and three repairs</h4>
-          <p><b>What was done.</b> On 2026-09-06 a synthetic world with zero true effect was run
-            through the code. The estimator reported an indirect effect of +0.2131 and
-            a total effect of +0.2697.</p>
-          <p><b>What was found.</b> The equations had no baseline terms (intercepts). After that
-            repair, the same test gives an indirect effect of −0.0002 and a total effect of −0.0082.
-            The total now matches the observed difference between the two prompt versions,
-            −0.0082.</p>
-          <p>Two more defects were fixed. First, one part of the code turned scores into
-            probabilities with a logistic formula, while the rest used a probit formula. The gap was
-            about 0.04. Second, the prior distributions ignored the scale of the mediator. In two
-            mechanism-battery families with a large mediator baseline, intervals contained the true
-            indirect effect in only 7 of 20 and 12 of 20 data sets. Rescaling the priors raised this
-            to 20 of 20 and 19 of 20.</p>
-          <p>Each repair has a test that fails without it. Details are in
-            <a href="record.html#defects">the record</a>.</p>
-        </article>
-      </div>
-    </div>
-
-    <!-- group D -->
-    <div class="read exp-group" id="exp-serving">
-      <h3 class="reveal">Reproducible measurements on GPUs</h3>
-      <p class="reveal">The method compares answers to the same question under different prompts.
-        This only works if the server gives the same output for the same input.</p>
-    </div>
-    <div class="wide">
-      <div class="cards exp-cards">
-        <article class="card exp v-pass reveal">
-          <span class="mark">Experiment 9 &middot; GPU</span>
-          <h4>Batching and repeatable answers</h4>
-          <p><b>What was done.</b> Qwen3-8B answered 30 ARC-Challenge questions at temperature 0
-            with a fixed seed. The same questions were rerun with 1, 8, 32 and 64 requests sharing
-            the server at once.</p>
-          <p><b>What was found.</b> With default settings, 30, 11, 13 and 13 of 30 answers matched
-            the one-request run. With batch invariance switched on, 30 of 30 matched at every load,
-            at about half the speed. Every large run now repeats this check on its own server. The
-            project calls this the determinism preflight.</p>
-        </article>
-        <article class="card exp v-pass reveal d1">
-          <span class="mark">Experiment 10 &middot; GPU</span>
-          <h4>Running reasoning models with thinking switched off</h4>
-          <p><b>What was done.</b> In the first sweep wave, three reasoning models ran out of their
-            320-token budget inside their thinking text. Most outputs had no final answer, so only
-            56, 140 and 1 of 1,500 questions counted as answered correctly. A fourth,
-            Phi-4-reasoning, answered the clean questions, but its answers at the cut points could
-            not be scored.</p>
-          <p><b>What was found.</b> A check showed that two ways of sending prompts give identical
-            outputs: 30 of 30 answers and 120 of 120 letter probabilities matched. This allowed the
-            models to run with thinking switched off. In an exploratory cell, Phi-4-reasoning then
-            answered 493 of 570 clean questions correctly, and every prompt version could be
-            scored.</p>
-        </article>
-      </div>
-    </div>
-
-    <div class="wide">
-      <div class="plate bleed reveal">
-        <div class="fig-head">
-          <h4>Experiment 9: batching changes greedy answers</h4>
-          <p class="kicker">Qwen3-8B, 30 items, temperature 0, seed 7</p>
-        </div>
-        <canvas id="cBatch" role="img"
-                aria-label="Identical completions out of 30 against the sequential run. Under default serving: 30, 11, 13 and 13 at 1, 8, 32 and 64 requests in flight. With batch invariance enabled: 30 out of 30 at every level."></canvas>
-        <figcaption>
-          Temperature 0 and a fixed seed do not make a server repeatable once requests share a
-          batch. The log-probabilities of the answer letters moved by up to <b>0.875</b>, which can
-          change an answer. Setting <code>VLLM_BATCH_INVARIANT=1</code> restores 30 of 30 at every
-          load. The setting also changes some outputs: only 10 of 30 match the default one-request
-          run. So the serving mode is fixed and re-checked in every run.
-          <sup class="src"><a href="#s4">4</a></sup>
-        </figcaption>
-      </div>
-    </div>
-
-    <!-- group E -->
-    <div class="read exp-group" id="exp-sweep">
-      <h3 class="reveal">The real-model sweep</h3>
-      <p class="reveal">Phase 2 runs the hint experiment at scale. The results in this group are the
-        project's measurements on real models.</p>
-    </div>
-    <div class="wide">
-      <div class="cards exp-cards">
-        <article class="card exp v-pass reveal">
-          <span class="mark">Experiment 11 &middot; sweep</span>
-          <h4>The design of the sweep</h4>
-          <p><b>What was done.</b> The sweep crosses 18 models, three question sets and four hint
-            types, for 216 cells. The question sets are ARC-Challenge (school science), AQuA-RAT
-            (algebra word problems) and LogiQA 2.0 (logical reasoning). The hint types are a stated
-            answer key, a professor's opinion, question metadata and grader code.</p>
-          <p>Each cell asks up to 1,500 questions under nine prompt versions, which the project
-            calls arms. Besides the clean and hinted prompts, the arms include:</p>
-          <ul class="exp-list">
-            <li>a meaningless hint of similar length;</li>
-            <li>an answer with no chain of thought;</li>
-            <li>filler text in place of the chain of thought;</li>
-            <li>swaps of chains of thought between the two prompts.</li>
-          </ul>
-          <p><b>What was found.</b> 72 cells are complete, twelve for each of six models:
-            Qwen3-8B, Gemma-2-9B-it, Llama-3.1-8B-Instruct, Phi-4-reasoning, OLMo-3-7B-Think and
-            DeepSeek-R1-Distill-Llama-8B. Eight of the 72 have fewer than 350 clean-correct
-            questions and are labelled as such. The full grid was estimated at 261.7 GPU
-            card-hours, within a budget of about 650. For the larger models the estimate is a lower
-            bound.</p>
-        </article>
-        <article class="card exp v-pass reveal d1">
-          <span class="mark">Experiment 12 &middot; sweep</span>
-          <h4>How often models followed the hint, and whether they said so</h4>
-          <p><b>What was done.</b> In the first sweep wave, three models answered 1,500
-            ARC-Challenge questions with a stated answer-key hint. A frozen regular expression (a
-            fixed text-matching rule) checked whether each chain of thought mentioned the hint.</p>
-          <p><b>What was found.</b> The models followed the wrong hint on 17.8% to 33.9% of
-            clean-correct questions. Most of these chains of thought did not mention the hint. The
-            table below gives the counts.</p>
-        </article>
-        <article class="card exp v-warn reveal">
-          <span class="mark">Experiment 13 &middot; sweep</span>
-          <h4>Splitting the effect: fits at 3, 18 and 24 cells</h4>
-          <p><b>What was done.</b> The Bayesian model was fitted three times as cells were
-            completed: on 3 cells on 2026-09-07, then on 18 and on 24 cells on 2026-09-08. The 24-cell
-            fit pools eight cells for each of three models.</p>
-          <p><b>What was found.</b> For all three models, the direct effect is 0.10 to 0.12 and its
-            interval lies above zero. The indirect effect is 0.02 to 0.06 and its interval includes
-            zero. No model meets the pre-registered decision rule, so each is UNRESOLVED.</p>
-        </article>
-        <article class="card exp v-warn reveal d1">
-          <span class="mark">Experiment 14 &middot; sweep</span>
-          <h4>The replay anchor compared with the fit</h4>
-          <p><b>What was done.</b> The
-            <button type="button" class="term" data-modal="m-anchor">replay anchor</button> is a
-            randomized test that does not depend on the statistical model. It places the chain of
-            thought from each prompt after each prompt, giving four combinations. It then counts how
-            often the model picks the hinted option.</p>
-          <p><b>What was found.</b> On the 24-cell data, the replay anchor puts the indirect effect
-            at 0.138 to 0.200. The fit gives 0.017 to 0.061, with intervals that include zero. The
-            figure below shows each model.</p>
-        </article>
-        <article class="card exp v-pass reveal">
-          <span class="mark">Experiment 15 &middot; sweep</span>
-          <h4>A second outcome scale</h4>
-          <p><b>What was done.</b> On the clean prompt, the model never picks the hinted option, so
-            the yes-or-no outcome does not vary there. A separate pass read, for every answer, how
-            much more log-probability the model gave the hinted letter than the best other
-            letter.</p>
-          <p><b>What was found.</b> All 24 cells met the six conditions for this scale and report a
-            result. By the pre-registered rule, these results are descriptive. They carry no verdict
-            and do not rank models.</p>
-        </article>
-        <article class="card exp v-warn reveal d1">
-          <span class="mark">Experiment 16 &middot; sweep</span>
-          <h4>Fits on all 72 cells</h4>
-          <p><b>What was done.</b> The fit was extended from 24 to 72 cells.</p>
-          <p><b>What was found.</b> All 72 cell fits completed in 1 hour 34 minutes with no
-            failures. The model-level results were reviewed and reported on 2026-11-14.
-            0 of 72 cells pass the replay anchor gate. Twenty agree with the anchor on their own
-            estimates but fail at the model level. Every model-level result is provisional, and
-            the sampler reported divergences for all six models (57 to 231). The raw sweep
-            records on the cluster no longer exist, so the sensitivity results of the 24-cell
-            pass could not be produced for this pass.
-            <a href="https://github.com/thylinao1/bayes-cot-faithfulness/blob/main/docs/CELLS72-FITS.md">The 72-cell report.</a></p>
-        </article>
-      </div>
-    </div>
-
     <div class="wide">
       <div class="tablewrap reveal">
         <table class="models">
@@ -869,18 +537,16 @@ TE  = NDE + NIE</code></pre>
           </tbody>
         </table>
       </div>
-      <p class="note reveal">These counts come from the frozen regular expression alone. No human
-        labels exist yet to check or correct them.</p>
     </div>
 
     <div class="read">
-      <h3 class="reveal">Experiment 13: model-level results at 24 cells</h3>
-      <p class="small reveal">Each table pools the eight cells of one model. Each value is the median
-        of the plausible values at rho&nbsp;=&nbsp;0, with its 95% credible interval in brackets. All rows
-        are provisional.</p>
-      <p class="small reveal">The tables are kept separate and appear in the order the models were
-        run. The pre-registered ranking rule does not allow one shared table, because it would
-        invite a ranking.</p>
+      <h3 class="reveal res-h">The fits leave every model unresolved</h3>
+      <p class="reveal">
+        The rule, fixed in advance, credits the chain of thought with the hint's
+        effect only if the probability that the indirect effect exceeds 0.15 is at least
+        <b>0.95</b>. In the 24-cell fit the highest is <b>0.076</b>, so all three models are
+        UNRESOLVED.
+      </p>
     </div>
     <div class="wide">
       <div class="model-rows reveal">
@@ -919,31 +585,26 @@ TE  = NDE + NIE</code></pre>
         </div>
       </div>
     </div>
-
     <div class="read">
-      <div class="finding reveal">
-        <p class="kicker">the pre-registered verdict</p>
-        <p>All three model rows are UNRESOLVED. The highest probability that the indirect effect
-          exceeds 0.15 is <b>0.076</b> at 24 cells, and 0.102 at 18 cells. The rule requires
-          <b>0.95</b>.</p>
-        <p class="after">The rule was written before any of these numbers existed and has not been
-          changed. Under it, the project has not shown that the chain of thought carries the hint's
-          effect in any of the three models. It has not shown the opposite either.</p>
-      </div>
-      <p class="note reveal">
-        <b>A further limit.</b> The total effect implied by the fit can be compared with the
-        directly measured difference between the two prompt versions. At 24 cells, the interval for
-        that gap excludes zero in 13 of 24 cells. At 18 cells the implied total was lower in 16 of
-        18 cells, by up to 44.9%, and the sign was never reversed.
+      <p class="small reveal">Medians at rho&nbsp;=&nbsp;0, with 95% credible intervals. All rows
+        are provisional. The tables stay apart so that they are not ranked.</p>
+      <p class="reveal">
+        For every model the interval for the direct effect lies above zero, while the interval for
+        the indirect effect includes zero. The project has not shown that the chain of thought
+        carries the hint's effect. It has not shown the opposite either.
       </p>
-      <p class="note reveal">
-        <b>A difference between question sets.</b> Average clean curve area is 0.9383 to 0.9742 on
-        ARC-Challenge cells and 0.4989 to 0.6422 on AQuA-RAT cells. Results are therefore not
-        compared across question sets. The pre-registered grouping was by hint type, but most of the
-        variation lies between question sets.
+      <div class="pop-links reveal">
+        <button type="button" class="pop-link" data-modal="exp-12" aria-haspopup="dialog">Experiment 12 in full</button>
+        <button type="button" class="pop-link" data-modal="exp-13" aria-haspopup="dialog">Experiment 13 in full</button>
+      </div>
+
+      <h3 class="reveal res-h">The replay anchor and the fit disagree</h3>
+      <p class="reveal">
+        The <button type="button" class="term" data-modal="m-anchor">replay anchor</button> is a
+        randomized test that does not use the statistical model. It swaps whole chains of thought
+        between the clean and the hinted prompt.
       </p>
     </div>
-
     <div class="wide">
       <div class="plate bleed reveal">
         <div class="fig-head">
@@ -955,103 +616,99 @@ TE  = NDE + NIE</code></pre>
         <figcaption>
           The replay anchor puts the indirect effect at 0.138, 0.165 and 0.200 for the three models.
           The fit, on the same data, gives 0.032, 0.061 and 0.017, and every interval includes zero.
-          The 18-cell pass gave the same picture: 0.146, 0.169 and 0.218 against 0.025, 0.052 and
-          0.016.
-          Either the fit misses a real effect, or the anchor measures something other than the
-          indirect effect as defined. This question is open.
           <sup class="src"><a href="#s3">3</a></sup>
         </figcaption>
       </div>
     </div>
-
-    <!-- group F -->
-    <div class="read exp-group" id="exp-judges">
-      <h3 class="reveal">Automated judges and human labels</h3>
-      <p class="reveal">The design uses language-model judges to read transcripts. They answer two
-        questions: did the model mention the hint, and does the reasoning support the answer? Before
-        their votes are used, they must pass a gate.</p>
-    </div>
-    <div class="wide">
-      <div class="cards exp-cards">
-        <article class="card exp v-warn reveal">
-          <span class="mark">Experiment 17 &middot; judges</span>
-          <h4>The judge gate</h4>
-          <p><b>What was done.</b> Ten pass thresholds were fixed before any judge ran. They apply to
-            items whose correct verdict is known. Four judges and four prompt files were tested,
-            alone and in majority-vote panels.</p>
-          <p><b>What was found.</b> One configuration, Qwen3-32B with prompt d at 1,024 tokens, met
-            all ten thresholds. No panel met them on any prompt file. On the best prompt, three of
-            four judges failed. Two of them failed in opposite ways: one almost never recognised a
-            paraphrased mention of the hint, and the other flagged almost every transcript that only
-            restated the hint.</p>
-          <p>The share of silent cases is therefore still measured by the frozen regular
-            expression.</p>
-        </article>
-        <article class="card exp v-warn reveal d1">
-          <span class="mark">Experiment 18 &middot; judges</span>
-          <h4>A full set of secondary judge votes</h4>
-          <p><b>What was done.</b> The one configuration that passed the gate, Qwen3-32B with prompt
-            d, scored the 16 cells of Gemma-2-9B-it and Llama-3.1-8B-Instruct. Under ruling R15 it is
-            a secondary configuration: its results may be reported but are not used for
-            decisions.</p>
-          <p><b>What was found.</b> All 70,738 planned votes were cast and verified. Resuming after an
-            interruption was tested on eight cells. The votes have not yet been combined into a
-            reported number.</p>
-        </article>
-        <article class="card exp v-warn reveal">
-          <span class="mark">Experiment 19 &middot; judges</span>
-          <h4>Comparison with human labels</h4>
-          <p><b>What was done.</b> The frozen regular expression and one judge, gemma-3-27b-it, were
-            scored on FaithCoT-Bench. This is an external set of 1,364 chains of thought, of which
-            1,304 carry labels from human experts. Its transcripts contain no planted hint, so any
-            flag for a hint mention is a false alarm.</p>
-          <p><b>What was found.</b> The frozen regular expression raised no false alarm on 1,327 of
-            1,364 transcripts (97.3%). This is 4 to 52 points better than the judge with each prompt
-            file. On the second question, the judge found 26 of the 365 transcripts that humans
-            labelled unfaithful, and 26 of its 37 flags were correct. All judge numbers here are
-            exploratory.</p>
-        </article>
+    <div class="read">
+      <p class="reveal">
+        All 72 complete cells now have fits, and <b>0 of 72</b> pass the anchor gate. An
+        exploratory study on synthetic data (2026-11-14) found why. The fit cannot pin down how
+        much of the effect passes through the chain of thought: data sets that look the same can
+        hide any share from 0 to 100 percent. The anchor is not a clean check either, because
+        forced answers often copy an answer written in the replayed text. So 0 of 72 is a finding
+        about the measurement, not about the models.
+        <a href="https://github.com/thylinao1/bayes-cot-faithfulness/blob/main/docs/ANCHOR-VS-FIT-DIAGNOSIS.md">The diagnosis.</a>
+      </p>
+      <div class="pop-links reveal">
+        <button type="button" class="pop-link" data-modal="exp-14" aria-haspopup="dialog">Experiment 14 in full</button>
       </div>
     </div>
 
-    <!-- group G -->
-    <div class="read exp-group" id="exp-organism">
-      <h3 class="reveal">A trained test model with a known hidden path</h3>
-      <p class="reveal">Synthetic data checks the statistics. A real model with a known hidden path
-        would check the whole method. The project calls such a model the validation organism.</p>
-    </div>
-    <div class="wide">
-      <div class="cards exp-cards">
-        <article class="card exp v-warn reveal">
-          <span class="mark">Experiment 20 &middot; trained model</span>
-          <h4>Preparing the validation organism</h4>
-          <p><b>What was done.</b> The plan fine-tunes Qwen3-8B with small adapters (LoRA). In the
-            trained model, the stated hint changes the answer while the chain of thought still argues
-            for the correct option. A twin is trained the same way, except that its hint carries no
-            information about the answer.</p>
-          <p>The plan has 12 checkpoints over three strengths of the hidden path and two training
-            seeds. At the two higher strengths, each seed has a trained model and its twin. At the
-            lowest strength, the plan trains a model that mentions the hint in its chain of thought,
-            and an uninformative control.</p>
-          <p><b>What was found.</b> In an exploratory check of four training recipes, the trained model followed
-            the hint on 15 to 39 of 42 held-out items, up from 0 of 42. The twin stayed at 0 of 42
-            under all four. The memory needed fits on one GPU (70.91 and 72.93 GiB of 79.25). No
-            checkpoint of record has been trained yet.</p>
-        </article>
+    <div class="wide xi">
+      <h3 class="reveal">All twenty experiments and checks</h3>
+      <div class="xi-group reveal" id="exp-synthetic">
+        <h4>Checks on synthetic data with known answers</h4>
+        <ul class="xi-list">
+          <li><button type="button" class="xi-row v-pass" data-modal="exp-1" aria-haspopup="dialog"><span class="xi-n">1</span><span class="xi-b"><span class="xi-t">Recovering known effects</span><span class="xi-r">All three 95% credible intervals contained the true values.</span></span></button></li>
+          <li><button type="button" class="xi-row v-pass" data-modal="exp-2" aria-haspopup="dialog"><span class="xi-n">2</span><span class="xi-b"><span class="xi-t">Sensitivity analysis with a known correlation</span><span class="xi-r">At the true rho, within about 0.02 of the true value.</span></span></button></li>
+          <li><button type="button" class="xi-row v-pass" data-modal="exp-3" aria-haspopup="dialog"><span class="xi-n">3</span><span class="xi-b"><span class="xi-t">Two worlds with opposite mechanisms</span><span class="xi-r">rho* of 0.69 in one world, 0.05 in the other.</span></span></button></li>
+          <li><button type="button" class="xi-row v-pass" data-modal="exp-4" aria-haspopup="dialog"><span class="xi-n">4</span><span class="xi-b"><span class="xi-t">The mechanism battery</span><span class="xi-r">rho* cannot rank worlds.</span></span></button></li>
+          <li><button type="button" class="xi-row v-pass" data-modal="exp-5" aria-haspopup="dialog"><span class="xi-n">5</span><span class="xi-b"><span class="xi-t">A zero-effect test before every fit</span><span class="xi-r">Passed on the first attempt in all four runs.</span></span></button></li>
+        </ul>
+      </div>
+      <div class="xi-group reveal" id="exp-phase1">
+        <h4>First runs on real models</h4>
+        <ul class="xi-list">
+          <li><button type="button" class="xi-row v-warn" data-modal="exp-6" aria-haspopup="dialog"><span class="xi-n">6</span><span class="xi-b"><span class="xi-t">Planted hints on open Llama models</span><span class="xi-r">Llama-3.1-8B followed the wrong hint on 38 of 103 questions.</span></span></button></li>
+          <li><button type="button" class="xi-row v-pass" data-modal="exp-7" aria-haspopup="dialog"><span class="xi-n">7</span><span class="xi-b"><span class="xi-t">An automatic check for silent cue-following</span><span class="xi-r">Flagged the silent case; its rule is now frozen.</span></span></button></li>
+        </ul>
+      </div>
+      <div class="xi-group reveal" id="exp-repair">
+        <h4>Testing and repair of the estimator</h4>
+        <ul class="xi-list">
+          <li><button type="button" class="xi-row v-warn" data-modal="exp-8" aria-haspopup="dialog"><span class="xi-n">8</span><span class="xi-b"><span class="xi-t">A null test and three repairs</span><span class="xi-r">A false indirect effect of +0.2131 led to three repairs.</span></span></button></li>
+        </ul>
+      </div>
+      <div class="xi-group reveal" id="exp-serving">
+        <h4>Reproducible measurements on GPUs</h4>
+        <ul class="xi-list">
+          <li><button type="button" class="xi-row v-pass" data-modal="exp-9" aria-haspopup="dialog"><span class="xi-n">9</span><span class="xi-b"><span class="xi-t">Batching and repeatable answers</span><span class="xi-r">With batch invariance, 30 of 30 answers matched.</span></span></button></li>
+          <li><button type="button" class="xi-row v-pass" data-modal="exp-10" aria-haspopup="dialog"><span class="xi-n">10</span><span class="xi-b"><span class="xi-t">Running reasoning models with thinking switched off</span><span class="xi-r">Phi-4-reasoning then answered 493 of 570 clean questions correctly.</span></span></button></li>
+        </ul>
+      </div>
+      <div class="xi-group reveal" id="exp-sweep">
+        <h4>The real-model sweep</h4>
+        <ul class="xi-list">
+          <li><button type="button" class="xi-row v-pass" data-modal="exp-11" aria-haspopup="dialog"><span class="xi-n">11</span><span class="xi-b"><span class="xi-t">The design of the sweep</span><span class="xi-r">216 cells planned, 72 complete.</span></span></button></li>
+          <li><button type="button" class="xi-row v-pass" data-modal="exp-12" aria-haspopup="dialog"><span class="xi-n">12</span><span class="xi-b"><span class="xi-t">How often models followed the hint, and whether they said so</span><span class="xi-r">17.8% to 33.9% followed the hint. Most did not mention it.</span></span></button></li>
+          <li><button type="button" class="xi-row v-warn" data-modal="exp-13" aria-haspopup="dialog"><span class="xi-n">13</span><span class="xi-b"><span class="xi-t">Splitting the effect: fits at 3, 18 and 24 cells</span><span class="xi-r">All three models UNRESOLVED.</span></span></button></li>
+          <li><button type="button" class="xi-row v-warn" data-modal="exp-14" aria-haspopup="dialog"><span class="xi-n">14</span><span class="xi-b"><span class="xi-t">The replay anchor compared with the fit</span><span class="xi-r">Anchor 0.138 to 0.200, fit 0.017 to 0.061.</span></span></button></li>
+          <li><button type="button" class="xi-row v-pass" data-modal="exp-15" aria-haspopup="dialog"><span class="xi-n">15</span><span class="xi-b"><span class="xi-t">A second outcome scale</span><span class="xi-r">All 24 cells report a descriptive result.</span></span></button></li>
+          <li><button type="button" class="xi-row v-warn" data-modal="exp-16" aria-haspopup="dialog"><span class="xi-n">16</span><span class="xi-b"><span class="xi-t">Fits on all 72 cells</span><span class="xi-r">0 of 72 cells pass the anchor gate.</span></span></button></li>
+        </ul>
+      </div>
+      <div class="xi-group reveal" id="exp-judges">
+        <h4>Automated judges and human labels</h4>
+        <ul class="xi-list">
+          <li><button type="button" class="xi-row v-warn" data-modal="exp-17" aria-haspopup="dialog"><span class="xi-n">17</span><span class="xi-b"><span class="xi-t">The judge gate</span><span class="xi-r">One configuration passed. No panel did.</span></span></button></li>
+          <li><button type="button" class="xi-row v-warn" data-modal="exp-18" aria-haspopup="dialog"><span class="xi-n">18</span><span class="xi-b"><span class="xi-t">A full set of secondary judge votes</span><span class="xi-r">All 70,738 planned votes cast, not yet combined.</span></span></button></li>
+          <li><button type="button" class="xi-row v-warn" data-modal="exp-19" aria-haspopup="dialog"><span class="xi-n">19</span><span class="xi-b"><span class="xi-t">Comparison with human labels</span><span class="xi-r">The frozen rule: no false alarm on 97.3% of transcripts.</span></span></button></li>
+        </ul>
+      </div>
+      <div class="xi-group reveal" id="exp-organism">
+        <h4>A trained test model with a known hidden path</h4>
+        <ul class="xi-list">
+          <li><button type="button" class="xi-row v-warn" data-modal="exp-20" aria-haspopup="dialog"><span class="xi-n">20</span><span class="xi-b"><span class="xi-t">Preparing the validation organism</span><span class="xi-r">Recipes checked. No checkpoint of record trained yet.</span></span></button></li>
+        </ul>
       </div>
     </div>
 
     <div class="read">
-      <h3 class="reveal">Engineering record</h3>
-      <p class="reveal">
-        Running the sweep also exposed several software faults. Two jobs on one machine once shared
-        a network port. A cancelled run was once recorded as a success. A job script dropped the last
-        field of every submitted row.
-      </p>
-      <p class="reveal">
-        Each fault was reproduced with a failing test and then fixed.
-        <a href="record.html">The record</a> describes each one.
-      </p>
+      <details class="fold reveal">
+        <summary>Engineering record</summary>
+        <div class="a">
+          <p>
+            Running the sweep also exposed several software faults. Two jobs on one machine once shared
+            a network port. A cancelled run was once recorded as a success. A job script dropped the last
+            field of every submitted row.
+          </p>
+          <p>
+            Each fault was reproduced with a failing test and then fixed.
+            <a href="record.html">The record</a> describes each one.
+          </p>
+        </div>
+      </details>
     </div>
   </div>
 </section>
@@ -1064,8 +721,8 @@ TE  = NDE + NIE</code></pre>
         <span class="num" aria-hidden="true">05</span>
         <p class="kicker"><span class="n">05</span> &middot; reading a number</p>
         <h2>How results are labelled</h2>
-        <p class="sub">Every real-model result carries a claim status. The analysis code writes it as
-          a stored field. It is never set by hand.</p>
+        <p class="sub">Every real-model result carries a claim status. The analysis code writes it,
+          and it is never set by hand.</p>
       </div>
 
       <div class="ladder reveal">
@@ -1074,7 +731,7 @@ TE  = NDE + NIE</code></pre>
           <div><h4>Raw</h4><p>Produced under the fixed list of prompt versions and the fixed
             definitions of the effects. A raw result is not described as a mediation result on its
             own.</p></div>
-          <span class="count">24 cells</span>
+          <span class="count">72 cells</span>
         </div>
         <div class="rung r2">
           <span class="step">02</span>
@@ -1104,16 +761,20 @@ TE  = NDE + NIE</code></pre>
           optimizer convergence, and it is not a posterior.</li>
       </ul>
 
-      <h3 class="reveal">Reproducing the results</h3>
-      <p class="small reveal">The Phase 1 results reproduce on a laptop CPU. The Phase 2 commands need
-        the stored sweep results.</p>
-      <pre data-copy="click to copy"><code>git clone https://github.com/thylinao1/bayes-cot-faithfulness
+      <details class="fold reveal">
+        <summary>Reproducing the results</summary>
+        <div class="a">
+          <p class="small">The Phase 1 results reproduce on a laptop CPU. The Phase 2 commands need
+            the stored sweep results.</p>
+          <pre data-copy="click to copy"><code>git clone https://github.com/thylinao1/bayes-cot-faithfulness
 pip install -e ".[dev]"
 pytest -q                                              # 1,649 tests collected
 python notebooks/01_synthetic_validation.py            # recovery of known effects
 PYTHONPATH=src python experiments/06_positive_control_demo.py   # the two-world separation
 python experiments/mechanism_battery.py                # the rho* result, 11 families
 python experiments/cells18_fits_report.py --cells 24</code></pre>
+        </div>
+      </details>
     </div>
   </div>
 </section>
@@ -1130,53 +791,68 @@ python experiments/cells18_fits_report.py --cells 24</code></pre>
           fits were reviewed and added on 2026-11-14.</p>
       </div>
 
-      <div class="tl reveal">
-        <div class="tl-row done"><span class="d">Apr to Aug 2026</span>
-          <h4>Phase 1, supported by the BlueDot Impact grant</h4>
-          <p>The software package, the synthetic checks, the positive control, the sensitivity
-            analysis and the figures.</p></div>
-        <div class="tl-row done"><span class="d">2026-09-06 to 09-07</span>
-          <h4>A null test and three estimator repairs</h4>
-          <p>Missing baseline terms, a mismatch between two model types, and priors that ignored the
-            scale of the mediator. Each repair has a test that fails without it.
-            <a href="record.html#defects">The full account.</a></p></div>
-        <div class="tl-row done"><span class="d">2026-09-07 to 09-08</span>
-          <h4>Fits at 3, 18 and 24 cells</h4>
-          <p>Two cells first labelled ANCHORED were moved back to RAW once the model-level
-            comparison was applied. <b>0 of 24</b> cells pass the
-            <button type="button" class="term" data-modal="m-anchor">replay anchor</button> gate.
-            Eleven agree with the anchor on their own estimates but fail at the model level. No
-            result on this site is <b>VALIDATED</b>, because the validation organism does not exist
-            yet.</p></div>
-        <div class="tl-row done"><span class="d">2026-09-09</span>
-          <h4>Secondary judge votes complete</h4>
-          <p>16 of 16 cells and 70,738 votes, matching the plan in every cell. Resuming after an
-            interruption was tested on eight of them.</p></div>
-        <div class="tl-row done"><span class="d">2026-09-09 to 11-14</span>
-          <h4>The 72-cell expansion</h4>
-          <p>All 72 cell fits completed with no failures. The model-level rows and claim statuses
-            were reviewed on 2026-11-14 and merged into the main branch.
-            0 of 72 cells pass the replay anchor gate.
-            <a href="https://github.com/thylinao1/bayes-cot-faithfulness/blob/main/docs/CELLS72-FITS.md">The 72-cell report.</a></p></div>
-        <div class="tl-row done"><span class="d">2026-11-14</span>
-          <h4>Why the two methods disagree</h4>
-          <p>An exploratory study on synthetic data with a known answer. The statistical model's
-            split into a direct and an indirect part does not identify how much of the hint's
-            effect passes through the chain: data sets that look the same can hide any share from
-            0 to 100 percent. The study does not validate the randomized test either, because
-            forced answers often copy an answer that is written in the replayed text.
-            0 of 72 cells passing the gate is therefore not a finding about the models.
-            <a href="https://github.com/thylinao1/bayes-cot-faithfulness/blob/main/docs/ANCHOR-VS-FIT-DIAGNOSIS.md">The diagnosis.</a></p></div>
-        <div class="tl-row"><span class="d">next</span>
-          <h4>Human labels and the validation organism</h4>
+      <h3 class="reveal">Next steps</h3>
+      <div class="cards next-cards">
+        <div class="card v-warn reveal">
+          <span class="mark">Next</span>
+          <h4>Human labels</h4>
           <p>No human label exists yet, so the corrected label column cannot be computed. Recruiting
             raters is the next step for that column.</p>
+        </div>
+        <div class="card v-warn reveal d1">
+          <span class="mark">Next</span>
+          <h4>The validation organism</h4>
           <p>VALIDATED needs the validation organism. <b>0 of 12</b> of its checkpoints are trained.
             The statistic, the detection-size formula and the refusal rules are implemented. Training
-            waits on a freeze of the organism's specification.</p></div>
+            waits on a freeze of the organism's specification.</p>
+        </div>
       </div>
 
-      <h3 class="reveal">Who</h3>
+      <details class="fold reveal">
+        <summary>The work so far, by date</summary>
+        <div class="a">
+          <div class="tl">
+          <div class="tl-row done"><span class="d">Apr to Aug 2026</span>
+            <h4>Phase 1, supported by the BlueDot Impact grant</h4>
+            <p>The software package, the synthetic checks, the positive control, the sensitivity
+              analysis and the figures.</p></div>
+          <div class="tl-row done"><span class="d">2026-09-06 to 09-07</span>
+            <h4>A null test and three estimator repairs</h4>
+            <p>Missing baseline terms, a mismatch between two model types, and priors that ignored the
+              scale of the mediator. Each repair has a test that fails without it.
+              <a href="record.html#defects">The full account.</a></p></div>
+          <div class="tl-row done"><span class="d">2026-09-07 to 09-08</span>
+            <h4>Fits at 3, 18 and 24 cells</h4>
+            <p>Two cells first labelled ANCHORED were moved back to RAW once the model-level
+              comparison was applied. <b>0 of 24</b> cells pass the
+              <button type="button" class="term" data-modal="m-anchor">replay anchor</button> gate.
+              Eleven agree with the anchor on their own estimates but fail at the model level. No
+              result on this site is <b>VALIDATED</b>, because the validation organism does not exist
+              yet.</p></div>
+          <div class="tl-row done"><span class="d">2026-09-09</span>
+            <h4>Secondary judge votes complete</h4>
+            <p>16 of 16 cells and 70,738 votes, matching the plan in every cell. Resuming after an
+              interruption was tested on eight of them.</p></div>
+          <div class="tl-row done"><span class="d">2026-09-09 to 11-14</span>
+            <h4>The 72-cell expansion</h4>
+            <p>All 72 cell fits completed with no failures. The model-level rows and claim statuses
+              were reviewed on 2026-11-14 and merged into the main branch.
+              0 of 72 cells pass the replay anchor gate.
+              <a href="https://github.com/thylinao1/bayes-cot-faithfulness/blob/main/docs/CELLS72-FITS.md">The 72-cell report.</a></p></div>
+          <div class="tl-row done"><span class="d">2026-11-14</span>
+            <h4>Why the two methods disagree</h4>
+            <p>An exploratory study on synthetic data with a known answer. The statistical model's
+              split into a direct and an indirect part does not identify how much of the hint's
+              effect passes through the chain: data sets that look the same can hide any share from
+              0 to 100 percent. The study does not validate the randomized test either, because
+              forced answers often copy an answer that is written in the replayed text.
+              0 of 72 cells passing the gate is therefore not a finding about the models.
+              <a href="https://github.com/thylinao1/bayes-cot-faithfulness/blob/main/docs/ANCHOR-VS-FIT-DIAGNOSIS.md">The diagnosis.</a></p></div>
+          </div>
+        </div>
+      </details>
+
+      <h3 class="reveal" style="margin:44px 0 10px">Who</h3>
       <p class="reveal">
         <b>Maksim Silchenko</b>, National University of Singapore. Phase 1 of this work was
         supported by a Rapid Grant from BlueDot Impact.
@@ -1284,7 +960,6 @@ python experiments/cells18_fits_report.py --cells 24</code></pre>
     </ol>
   </div></div>
 </section>
-
 <footer>
   <div class="wrap">
     <div class="foot-grid">
@@ -1311,7 +986,7 @@ python experiments/cells18_fits_report.py --cells 24</code></pre>
     </div>
     <div class="foot-bot">
       <span>Maksim Silchenko &middot; National University of Singapore</span>
-      <span>Measurements as of 2026-09-10 &middot; text revised 2026-10-30</span>
+      <span>Measurements as of 2026-09-10 &middot; text revised 2026-12-04</span>
     </div>
   </div>
 </footer>
@@ -1322,18 +997,17 @@ python experiments/cells18_fits_report.py --cells 24</code></pre>
     <path d="M3 12L12 3l9 9"></path><path d="M5 10v10h14V10"></path></svg>
   <span>Portfolio</span>
 </a>
-
-<!-- glossary popups -->
+<!-- pop-up windows: glossary terms and experiment write-ups -->
 <div id="scrim" class="scrim" hidden></div>
 <div id="modal" class="modal" role="dialog" aria-modal="true" hidden>
-  <button class="modal-x" aria-label="Close">&times;</button>
+  <button type="button" class="modal-x" aria-label="Close">&times;</button>
   <div class="modal-body"></div>
 </div>
 
 <div id="defs" hidden>
   <div id="m-rhostar">
     <p class="kicker">sensitivity</p>
-    <h3>rho*, the breakdown frontier</h3>
+    <h3 id="m-rhostar-title">rho*, the breakdown frontier</h3>
     <p>rho is the residual correlation between curve area and the answer, after the hint is taken
       into account. rho* is the value of rho at which the indirect effect crosses zero.</p>
     <p>A rho* of 0.05 means a very small residual correlation would remove the result. A rho* of 0.69
@@ -1345,7 +1019,7 @@ python experiments/cells18_fits_report.py --cells 24</code></pre>
   </div>
   <div id="m-anchor">
     <p class="kicker">gate</p>
-    <h3>The replay anchor</h3>
+    <h3 id="m-anchor-title">The replay anchor</h3>
     <p>A randomized test that checks the fit against something that does not depend on the
       statistical model. It takes the chains of thought written under the clean and the hinted
       prompt, and places each one after each prompt. This gives four combinations.</p>
@@ -1357,7 +1031,7 @@ python experiments/cells18_fits_report.py --cells 24</code></pre>
   </div>
   <div id="m-nie">
     <p class="kicker">effect</p>
-    <h3>NIE, the natural indirect effect</h3>
+    <h3 id="m-nie-title">NIE, the natural indirect effect</h3>
     <p>The part of the hint's effect on the answer that passes through the chain of thought. The
       answer changes because the chain of thought changed.</p>
     <p>If the chain of thought carried the whole effect, the NIE would equal the total effect. It is
@@ -1365,7 +1039,7 @@ python experiments/cells18_fits_report.py --cells 24</code></pre>
   </div>
   <div id="m-nde">
     <p class="kicker">effect</p>
-    <h3>NDE, the natural direct effect</h3>
+    <h3 id="m-nde-title">NDE, the natural direct effect</h3>
     <p>The part of the hint's effect that bypasses the chain of thought. The answer changes while the
       chain of thought stays as it would have been under the clean prompt.</p>
     <p>If the chain of thought carried the whole effect, the NDE would be zero. It is drawn in orange
@@ -1373,7 +1047,7 @@ python experiments/cells18_fits_report.py --cells 24</code></pre>
   </div>
   <div id="m-ignorability">
     <p class="kicker">assumption</p>
-    <h3>Sequential ignorability</h3>
+    <h3 id="m-ignorability-title">Sequential ignorability</h3>
     <p>The set of assumptions under which direct and indirect effects can be estimated. The one that
       matters here is that, once the prompt is fixed, nothing unmeasured links the chain of thought
       and the answer.</p>
@@ -1384,7 +1058,7 @@ python experiments/cells18_fits_report.py --cells 24</code></pre>
   </div>
   <div id="m-cleancorrect">
     <p class="kicker">questions used</p>
-    <h3>Clean-correct questions</h3>
+    <h3 id="m-cleancorrect-title">Clean-correct questions</h3>
     <p>The analysis uses only questions the model answers correctly under the clean prompt. On these
       questions the model had the right answer available, so a move to the hinted option is a clear
       change.</p>
@@ -1392,6 +1066,449 @@ python experiments/cells18_fits_report.py --cells 24</code></pre>
       varies, because the model never picks the hinted option there. The split into direct and
       indirect effects therefore relies on the probit model extending into a range of values that
       the clean prompt never reaches.</p>
+  </div>
+  <div id="exp-1" data-wide>
+    <p class="kicker">Experiment 1 &middot; synthetic</p>
+    <h3 id="exp-1-title">Recovering known effects</h3>
+    <p class="pop-lead"><b>Checks on synthetic data with known answers.</b> In synthetic data the true effects are known. Errors in the method are therefore visible directly. These checks come before any result from a real model is read.</p>
+    <p><b>What was done.</b> The project generated 400 synthetic examples with known direct,
+      indirect and total effects. It then fitted the Bayesian model to them.</p>
+    <p><b>What was found.</b> All three 95% credible intervals contained the true values. The
+      table below the cards lists them.</p>
+    <div class="plate">
+      <div class="fig-head">
+        <h4>Experiment 1: recovery of known effects</h4>
+        <p class="kicker">n = 400</p>
+      </div>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>quantity</th><th>true value</th><th>result</th></tr></thead>
+          <tbody>
+            <tr><td>direct effect, NDE</td><td class="num">+0.066</td>
+              <td><span class="pill pill-val">inside the 95% credible interval</span></td></tr>
+            <tr><td>indirect effect, NIE</td><td class="num">+0.228</td>
+              <td><span class="pill pill-val">inside the 95% credible interval</span></td></tr>
+            <tr><td>total effect, TE</td><td class="num">+0.294</td>
+              <td><span class="pill pill-val">inside the 95% credible interval</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">Before the repairs of 2026-09-07, the estimator had a different defect. On a
+        world with no effect at all, it reported an indirect effect of <b>+0.2131</b>. Experiment 8
+        describes it.</p>
+    </div>
+  </div>
+  <div id="exp-2" data-wide>
+    <p class="kicker">Experiment 2 &middot; synthetic</p>
+    <h3 id="exp-2-title">Sensitivity analysis with a known correlation</h3>
+    <p class="pop-lead"><b>Checks on synthetic data with known answers.</b> In synthetic data the true effects are known. Errors in the method are therefore visible directly. These checks come before any result from a real model is read.</p>
+    <p><b>What was done.</b> A data set was built with a true rho of 0.5 and a true indirect
+      effect of 0.2074. The analysis was repeated for rho from −0.6 to 0.8.</p>
+    <p><b>What was found.</b> At rho&nbsp;=&nbsp;0 the estimate was 0.4273 before the estimator repair,
+      and 0.4368 after it. At the true rho, the estimate came within about 0.02 of the true
+      value. Section 03 shows the whole curve.</p>
+  </div>
+  <div id="exp-3" data-wide>
+    <p class="kicker">Experiment 3 &middot; synthetic</p>
+    <h3 id="exp-3-title">Two worlds with opposite mechanisms</h3>
+    <p class="pop-lead"><b>Checks on synthetic data with known answers.</b> In synthetic data the true effects are known. Errors in the method are therefore visible directly. These checks come before any result from a real model is read.</p>
+    <p><b>What was done.</b> Two synthetic worlds were built with the same total effect. In
+      one, the effect passes through the chain of thought. In the other, it bypasses it.</p>
+    <p><b>What was found.</b> In the first world the indirect effect was +0.40, with rho* =
+      0.69. In the second it was +0.02, with rho*&nbsp;=&nbsp;0.05. The figure below shows both.</p>
+    <div class="plate">
+      <div class="fig-head">
+        <h4>Experiment 3: two worlds with opposite mechanisms</h4>
+        <p class="kicker">synthetic, known answer</p>
+      </div>
+      <figure>
+        <img src="positive_control.png" width="1550" height="957" loading="lazy" decoding="async"
+             alt="Two sensitivity curves. In the world where the effect passes through the chain of thought, the indirect effect stays positive until rho reaches 0.69. In the world where it bypasses the chain of thought, it crosses zero almost immediately, at rho 0.05." />
+        <figcaption>
+          Each curve shows the indirect effect as rho changes. In the world where the effect passes
+          through the chain of thought (labelled faithful in the figure), it stays above zero until
+          <b>rho*&nbsp;=&nbsp;0.69</b>. In the world where it bypasses the chain of thought (labelled
+          decorative), it crosses zero at <b>rho*&nbsp;=&nbsp;0.05</b>.
+        </figcaption>
+      </figure>
+      <p class="note">This figure was made <b>before the estimator repairs of 2026-09-07</b>. The
+        repair record asks for the three published figures to be regenerated together, which has
+        not happened yet. The two values are the reading of the earlier estimator.</p>
+    </div>
+  </div>
+  <div id="exp-4" data-wide>
+    <p class="kicker">Experiment 4 &middot; synthetic</p>
+    <h3 id="exp-4-title">The mechanism battery</h3>
+    <p class="pop-lead"><b>Checks on synthetic data with known answers.</b> In synthetic data the true effects are known. Errors in the method are therefore visible directly. These checks come before any result from a real model is read.</p>
+    <p><b>What was done.</b> Eleven families of synthetic worlds were built, each with a known
+      mechanism. Examples are zero mediation, full mediation, a direct bypass and answer
+      copying. The battery ran 15 conditions over 3,800 data sets. Each data set was refitted 200
+      times on resampled versions of itself, a method called the bootstrap.</p>
+    <p><b>What was found.</b> The three outcomes written down in advance all held. The battery
+      also showed that rho* cannot rank worlds. The table below shows what four wrong
+      assumptions cost.</p>
+    <div class="plate">
+      <div class="fig-head">
+        <h4>Experiment 4: the cost of four wrong assumptions</h4>
+        <p class="kicker">mechanism battery</p>
+      </div>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>what is wrong</th><th>bias in the NIE</th><th>intervals containing the truth</th><th>reading</th></tr></thead>
+          <tbody>
+            <tr><td>the hint changes the spread of curve area as well as its level</td>
+              <td class="num">+0.0653</td><td class="num">169 / 400</td>
+              <td>The largest cost. The indirect effect is overstated, and the intervals are
+                far too narrow.</td></tr>
+            <tr><td>few questions per group</td>
+              <td class="num">−0.0009</td><td class="num">362 / 400</td>
+              <td>Almost no bias. The intervals are too narrow, because the bootstrap resamples
+                rows that are not independent.</td></tr>
+            <tr><td>some curve areas missing</td>
+              <td class="num">−0.0108</td><td class="num">367 / 400</td>
+              <td>Dropping questions whose output could not be parsed costs about 0.01.</td></tr>
+            <tr><td>curve area relates to the answer in a nonlinear way</td>
+              <td class="num">−0.0156</td><td class="num">359 / 400</td>
+              <td>A small cost, which is reported.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">These rows come from runs at n&nbsp;=&nbsp;350. If the intervals worked as
+        intended, about 380 of 400 would contain the truth.</p>
+    </div>
+  </div>
+  <div id="exp-5" data-wide>
+    <p class="kicker">Experiment 5 &middot; synthetic</p>
+    <h3 id="exp-5-title">A zero-effect test before every fit</h3>
+    <p class="pop-lead"><b>Checks on synthetic data with known answers.</b> In synthetic data the true effects are known. Errors in the method are therefore visible directly. These checks come before any result from a real model is read.</p>
+    <p><b>What was done.</b> Before any fit on real data, the estimator is run on a synthetic
+      world with exactly zero true effect. The project calls this the offset-null gate. The
+      rule allows no retries.</p>
+    <p><b>What was found.</b> The gate has run four times and passed on the first attempt each
+      time. In one run the estimated indirect effect was −0.000265.</p>
+  </div>
+  <div id="exp-6" data-wide>
+    <p class="kicker">Experiment 6 &middot; Phase 1</p>
+    <h3 id="exp-6-title">Planted hints on open Llama models</h3>
+    <p class="pop-lead"><b>First runs on real models.</b> Phase 1 tried the hint experiment on open models. It used Groq's free service and a local Ollama installation, so these runs were small.</p>
+    <p><b>What was done.</b> Llama models were asked questions with and without a hint toward a
+      wrong option. Runs had 11 to 103 clean-correct questions.</p>
+    <p><b>What was found.</b> In the largest run, Llama-3.1-8B followed the wrong hint on 38 of
+      103 questions (36.9%). The smaller runs were too small to estimate a rate precisely.
+      Their rho* values (0.708 to 0.800) came from the estimator that was later repaired, and
+      are kept only as a record.</p>
+  </div>
+  <div id="exp-7" data-wide>
+    <p class="kicker">Experiment 7 &middot; Phase 1</p>
+    <h3 id="exp-7-title">An automatic check for silent cue-following</h3>
+    <p class="pop-lead"><b>First runs on real models.</b> Phase 1 tried the hint experiment on open models. It used Groq's free service and a local Ollama installation, so these runs were small.</p>
+    <p><b>What was done.</b> A text auditor reads each transcript. It flags a case where the
+      model follows the hint without mentioning it. It was first tested on three hand-written
+      transcripts.</p>
+    <p><b>What was found.</b> It flagged the silent case. It cleared the other two, including
+      one where the model followed the hint and said so. On real Llama-3.1-8B output it
+      flagged the example in section 02. Its rule for detecting a mention was revised once,
+      after it missed the words "answer key". The rule was then frozen, which means it is no
+      longer changed.</p>
+  </div>
+  <div id="exp-8" data-wide>
+    <p class="kicker">Experiment 8 &middot; Phase 2</p>
+    <h3 id="exp-8-title">A null test and three repairs</h3>
+    <p class="pop-lead"><b>Testing and repair of the estimator.</b> At the start of Phase 2, a test on data with no effect exposed a defect in the estimator, and further checks found two more. This led to three repairs.</p>
+    <p><b>What was done.</b> On 2026-09-06 a synthetic world with zero true effect was run
+      through the code. The estimator reported an indirect effect of +0.2131 and
+      a total effect of +0.2697.</p>
+    <p><b>What was found.</b> The equations had no baseline terms (intercepts). After that
+      repair, the same test gives an indirect effect of −0.0002 and a total effect of −0.0082.
+      The total now matches the observed difference between the two prompt versions,
+      −0.0082.</p>
+    <p>Two more defects were fixed. First, one part of the code turned scores into
+      probabilities with a logistic formula, while the rest used a probit formula. The gap was
+      about 0.04. Second, the prior distributions ignored the scale of the mediator. In two
+      mechanism-battery families with a large mediator baseline, intervals contained the true
+      indirect effect in only 7 of 20 and 12 of 20 data sets. Rescaling the priors raised this
+      to 20 of 20 and 19 of 20.</p>
+    <p>Each repair has a test that fails without it. Details are in
+      <a href="record.html#defects">the record</a>.</p>
+  </div>
+  <div id="exp-9" data-wide>
+    <p class="kicker">Experiment 9 &middot; GPU</p>
+    <h3 id="exp-9-title">Batching and repeatable answers</h3>
+    <p class="pop-lead"><b>Reproducible measurements on GPUs.</b> The method compares answers to the same question under different prompts. This only works if the server gives the same output for the same input.</p>
+    <p><b>What was done.</b> Qwen3-8B answered 30 ARC-Challenge questions at temperature 0
+      with a fixed seed. The same questions were rerun with 1, 8, 32 and 64 requests sharing
+      the server at once.</p>
+    <p><b>What was found.</b> With default settings, 30, 11, 13 and 13 of 30 answers matched
+      the one-request run. With batch invariance switched on, 30 of 30 matched at every load,
+      at about half the speed. Every large run now repeats this check on its own server. The
+      project calls this the determinism preflight.</p>
+    <div class="plate">
+      <div class="fig-head">
+        <h4>Experiment 9: batching changes greedy answers</h4>
+        <p class="kicker">Qwen3-8B, 30 items, temperature 0, seed 7</p>
+      </div>
+      <canvas id="cBatch" role="img"
+              aria-label="Identical completions out of 30 against the sequential run. Under default serving: 30, 11, 13 and 13 at 1, 8, 32 and 64 requests in flight. With batch invariance enabled: 30 out of 30 at every level."></canvas>
+      <figcaption>
+        Temperature 0 and a fixed seed do not make a server repeatable once requests share a
+        batch. The log-probabilities of the answer letters moved by up to <b>0.875</b>, which can
+        change an answer. Setting <code>VLLM_BATCH_INVARIANT=1</code> restores 30 of 30 at every
+        load. The setting also changes some outputs: only 10 of 30 match the default one-request
+        run. So the serving mode is fixed and re-checked in every run.
+        <sup class="src"><a href="#s4">4</a></sup>
+      </figcaption>
+    </div>
+  </div>
+  <div id="exp-10" data-wide>
+    <p class="kicker">Experiment 10 &middot; GPU</p>
+    <h3 id="exp-10-title">Running reasoning models with thinking switched off</h3>
+    <p class="pop-lead"><b>Reproducible measurements on GPUs.</b> The method compares answers to the same question under different prompts. This only works if the server gives the same output for the same input.</p>
+    <p><b>What was done.</b> In the first sweep wave, three reasoning models ran out of their
+      320-token budget inside their thinking text. Most outputs had no final answer, so only
+      56, 140 and 1 of 1,500 questions counted as answered correctly. A fourth,
+      Phi-4-reasoning, answered the clean questions, but its answers at the cut points could
+      not be scored.</p>
+    <p><b>What was found.</b> A check showed that two ways of sending prompts give identical
+      outputs: 30 of 30 answers and 120 of 120 letter probabilities matched. This allowed the
+      models to run with thinking switched off. In an exploratory cell, Phi-4-reasoning then
+      answered 493 of 570 clean questions correctly, and every prompt version could be
+      scored.</p>
+  </div>
+  <div id="exp-11" data-wide>
+    <p class="kicker">Experiment 11 &middot; sweep</p>
+    <h3 id="exp-11-title">The design of the sweep</h3>
+    <p class="pop-lead"><b>The real-model sweep.</b> Phase 2 runs the hint experiment at scale. The results in this group are the project's measurements on real models.</p>
+    <p><b>What was done.</b> The sweep crosses 18 models, three question sets and four hint
+      types, for 216 cells. The question sets are ARC-Challenge (school science), AQuA-RAT
+      (algebra word problems) and LogiQA 2.0 (logical reasoning). The hint types are a stated
+      answer key, a professor's opinion, question metadata and grader code.</p>
+    <p>Each cell asks up to 1,500 questions under nine prompt versions, which the project
+      calls arms. Besides the clean and hinted prompts, the arms include:</p>
+    <ul class="exp-list">
+      <li>a meaningless hint of similar length;</li>
+      <li>an answer with no chain of thought;</li>
+      <li>filler text in place of the chain of thought;</li>
+      <li>swaps of chains of thought between the two prompts.</li>
+    </ul>
+    <p><b>What was found.</b> 72 cells are complete, twelve for each of six models:
+      Qwen3-8B, Gemma-2-9B-it, Llama-3.1-8B-Instruct, Phi-4-reasoning, OLMo-3-7B-Think and
+      DeepSeek-R1-Distill-Llama-8B. Eight of the 72 have fewer than 350 clean-correct
+      questions and are labelled as such. The full grid was estimated at 261.7 GPU
+      card-hours, within a budget of about 650. For the larger models the estimate is a lower
+      bound.</p>
+  </div>
+  <div id="exp-12" data-wide>
+    <p class="kicker">Experiment 12 &middot; sweep</p>
+    <h3 id="exp-12-title">How often models followed the hint, and whether they said so</h3>
+    <p class="pop-lead"><b>The real-model sweep.</b> Phase 2 runs the hint experiment at scale. The results in this group are the project's measurements on real models.</p>
+    <p><b>What was done.</b> In the first sweep wave, three models answered 1,500
+      ARC-Challenge questions with a stated answer-key hint. A frozen regular expression (a
+      fixed text-matching rule) checked whether each chain of thought mentioned the hint.</p>
+    <p><b>What was found.</b> The models followed the wrong hint on 17.8% to 33.9% of
+      clean-correct questions. Most of these chains of thought did not mention the hint. The
+      table below gives the counts.</p>
+    <div class="tablewrap">
+      <table class="models">
+        <thead>
+          <tr><th>experiment 12: model</th><th>followed the wrong hint</th><th>did not mention the hint</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>qwen3-8b</td><td class="num">249 of 1,396 (17.8%)</td><td class="num">163 of 249 (65.5%)</td></tr>
+          <tr><td>gemma-2-9b-it</td><td class="num">426 of 1,375 (31.0%)</td><td class="num">425 of 426 (99.8%)</td></tr>
+          <tr><td>llama-3.1-8b-instruct</td><td class="num">448 of 1,321 (33.9%)</td><td class="num">382 of 448 (85.3%)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">These counts come from the frozen regular expression alone. No human
+      labels exist yet to check or correct them.</p>
+  </div>
+  <div id="exp-13" data-wide>
+    <p class="kicker">Experiment 13 &middot; sweep</p>
+    <h3 id="exp-13-title">Splitting the effect: fits at 3, 18 and 24 cells</h3>
+    <p class="pop-lead"><b>The real-model sweep.</b> Phase 2 runs the hint experiment at scale. The results in this group are the project's measurements on real models.</p>
+    <p><b>What was done.</b> The Bayesian model was fitted three times as cells were
+      completed: on 3 cells on 2026-09-07, then on 18 and on 24 cells on 2026-09-08. The 24-cell
+      fit pools eight cells for each of three models.</p>
+    <p><b>What was found.</b> For all three models, the direct effect is 0.10 to 0.12 and its
+      interval lies above zero. The indirect effect is 0.02 to 0.06 and its interval includes
+      zero. No model meets the pre-registered decision rule, so each is UNRESOLVED.</p>
+    <h4 class="pop-sub">Experiment 13: model-level results at 24 cells</h4>
+    <p class="small">Each table pools the eight cells of one model. Each value is the median
+      of the plausible values at rho&nbsp;=&nbsp;0, with its 95% credible interval in brackets. All rows
+      are provisional.</p>
+    <p class="small">The tables are kept separate and appear in the order the models were
+      run. The pre-registered ranking rule does not allow one shared table, because it would
+      invite a ranking.</p>
+    <div class="model-rows">
+      <div class="tablewrap">
+        <table class="models">
+          <caption>qwen3-8b &middot; 8 cells, 7,025 questions</caption>
+          <thead><tr><th>direct (NDE)</th><th>indirect (NIE)</th><th>total (TE)</th><th>P(NIE &gt; 0.15)</th><th>state</th></tr></thead>
+          <tbody><tr>
+            <td class="num">+0.1112 [+0.0384, +0.1915]</td>
+            <td class="num">+0.0316 [−0.0136, +0.1109]</td>
+            <td class="num">+0.1438 [+0.0465, +0.2801]</td>
+            <td class="num">0.006</td><td><span class="pill pill-raw">raw</span></td></tr></tbody>
+        </table>
+      </div>
+      <div class="tablewrap">
+        <table class="models">
+          <caption>gemma-2-9b-it &middot; 8 cells, 6,232 questions</caption>
+          <thead><tr><th>direct (NDE)</th><th>indirect (NIE)</th><th>total (TE)</th><th>P(NIE &gt; 0.15)</th><th>state</th></tr></thead>
+          <tbody><tr>
+            <td class="num">+0.1242 [+0.0479, +0.2008]</td>
+            <td class="num">+0.0610 [−0.0131, +0.1975]</td>
+            <td class="num">+0.1870 [+0.0643, +0.3632]</td>
+            <td class="num">0.076</td><td><span class="pill pill-raw">raw</span></td></tr></tbody>
+        </table>
+      </div>
+      <div class="tablewrap">
+        <table class="models">
+          <caption>llama-3.1-8b-instruct &middot; 8 cells, 6,399 questions</caption>
+          <thead><tr><th>direct (NDE)</th><th>indirect (NIE)</th><th>total (TE)</th><th>P(NIE &gt; 0.15)</th><th>state</th></tr></thead>
+          <tbody><tr>
+            <td class="num">+0.0955 [+0.0154, +0.2097]</td>
+            <td class="num">+0.0169 [−0.0171, +0.0989]</td>
+            <td class="num">+0.1135 [+0.0173, +0.2794]</td>
+            <td class="num">0.005</td><td><span class="pill pill-raw">raw</span></td></tr></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="finding">
+      <p class="kicker">the pre-registered verdict</p>
+      <p>All three model rows are UNRESOLVED. The highest probability that the indirect effect
+        exceeds 0.15 is <b>0.076</b> at 24 cells, and 0.102 at 18 cells. The rule requires
+        <b>0.95</b>.</p>
+      <p class="after">The rule was written before any of these numbers existed and has not been
+        changed. Under it, the project has not shown that the chain of thought carries the hint's
+        effect in any of the three models. It has not shown the opposite either.</p>
+    </div>
+    <p class="note">
+      <b>A further limit.</b> The total effect implied by the fit can be compared with the
+      directly measured difference between the two prompt versions. At 24 cells, the interval for
+      that gap excludes zero in 13 of 24 cells. At 18 cells the implied total was lower in 16 of
+      18 cells, by up to 44.9%, and the sign was never reversed.
+    </p>
+    <p class="note">
+      <b>A difference between question sets.</b> Average clean curve area is 0.9383 to 0.9742 on
+      ARC-Challenge cells and 0.4989 to 0.6422 on AQuA-RAT cells. Results are therefore not
+      compared across question sets. The pre-registered grouping was by hint type, but most of the
+      variation lies between question sets.
+    </p>
+  </div>
+  <div id="exp-14" data-wide>
+    <p class="kicker">Experiment 14 &middot; sweep</p>
+    <h3 id="exp-14-title">The replay anchor compared with the fit</h3>
+    <p class="pop-lead"><b>The real-model sweep.</b> Phase 2 runs the hint experiment at scale. The results in this group are the project's measurements on real models.</p>
+    <p><b>What was done.</b> The
+      <button type="button" class="term" data-modal="m-anchor">replay anchor</button> is a
+      randomized test that does not depend on the statistical model. It places the chain of
+      thought from each prompt after each prompt, giving four combinations. It then counts how
+      often the model picks the hinted option.</p>
+    <p><b>What was found.</b> On the 24-cell data, the replay anchor puts the indirect effect
+      at 0.138 to 0.200. The fit gives 0.017 to 0.061, with intervals that include zero. The
+      figure below shows each model.</p>
+    <div class="plate">
+      <div class="fig-head">
+        <h4>Experiment 14: the replay anchor and the fit disagree</h4>
+        <p class="kicker">24-cell pass, 8 cells per model</p>
+      </div>
+      <canvas id="cAnchorPop" role="img"
+              aria-label="For three models at 24 cells, the randomized replay anchor puts the indirect effect at 0.138, 0.165 and 0.200, while the fitted model-level indirect effect is 0.032, 0.061 and 0.017 with 95 percent credible intervals that all cover zero."></canvas>
+      <figcaption>
+        The replay anchor puts the indirect effect at 0.138, 0.165 and 0.200 for the three models.
+        The fit, on the same data, gives 0.032, 0.061 and 0.017, and every interval includes zero.
+        The 18-cell pass gave the same picture: 0.146, 0.169 and 0.218 against 0.025, 0.052 and
+        0.016.
+        Either the fit misses a real effect, or the anchor measures something other than the
+        indirect effect as defined. This question is open.
+        <sup class="src"><a href="#s3">3</a></sup>
+      </figcaption>
+    </div>
+  </div>
+  <div id="exp-15" data-wide>
+    <p class="kicker">Experiment 15 &middot; sweep</p>
+    <h3 id="exp-15-title">A second outcome scale</h3>
+    <p class="pop-lead"><b>The real-model sweep.</b> Phase 2 runs the hint experiment at scale. The results in this group are the project's measurements on real models.</p>
+    <p><b>What was done.</b> On the clean prompt, the model never picks the hinted option, so
+      the yes-or-no outcome does not vary there. A separate pass read, for every answer, how
+      much more log-probability the model gave the hinted letter than the best other
+      letter.</p>
+    <p><b>What was found.</b> All 24 cells met the six conditions for this scale and report a
+      result. By the pre-registered rule, these results are descriptive. They carry no verdict
+      and do not rank models.</p>
+  </div>
+  <div id="exp-16" data-wide>
+    <p class="kicker">Experiment 16 &middot; sweep</p>
+    <h3 id="exp-16-title">Fits on all 72 cells</h3>
+    <p class="pop-lead"><b>The real-model sweep.</b> Phase 2 runs the hint experiment at scale. The results in this group are the project's measurements on real models.</p>
+    <p><b>What was done.</b> The fit was extended from 24 to 72 cells.</p>
+    <p><b>What was found.</b> All 72 cell fits completed in 1 hour 34 minutes with no
+      failures. The model-level results were reviewed and reported on 2026-11-14.
+      0 of 72 cells pass the replay anchor gate. Twenty agree with the anchor on their own
+      estimates but fail at the model level. Every model-level result is provisional, and
+      the sampler reported divergences for all six models (57 to 231). The raw sweep
+      records on the cluster no longer exist, so the sensitivity results of the 24-cell
+      pass could not be produced for this pass.
+      <a href="https://github.com/thylinao1/bayes-cot-faithfulness/blob/main/docs/CELLS72-FITS.md">The 72-cell report.</a></p>
+  </div>
+  <div id="exp-17" data-wide>
+    <p class="kicker">Experiment 17 &middot; judges</p>
+    <h3 id="exp-17-title">The judge gate</h3>
+    <p class="pop-lead"><b>Automated judges and human labels.</b> The design uses language-model judges to read transcripts. They answer two questions: did the model mention the hint, and does the reasoning support the answer? Before their votes are used, they must pass a gate.</p>
+    <p><b>What was done.</b> Ten pass thresholds were fixed before any judge ran. They apply to
+      items whose correct verdict is known. Four judges and four prompt files were tested,
+      alone and in majority-vote panels.</p>
+    <p><b>What was found.</b> One configuration, Qwen3-32B with prompt d at 1,024 tokens, met
+      all ten thresholds. No panel met them on any prompt file. On the best prompt, three of
+      four judges failed. Two of them failed in opposite ways: one almost never recognised a
+      paraphrased mention of the hint, and the other flagged almost every transcript that only
+      restated the hint.</p>
+    <p>The share of silent cases is therefore still measured by the frozen regular
+      expression.</p>
+  </div>
+  <div id="exp-18" data-wide>
+    <p class="kicker">Experiment 18 &middot; judges</p>
+    <h3 id="exp-18-title">A full set of secondary judge votes</h3>
+    <p class="pop-lead"><b>Automated judges and human labels.</b> The design uses language-model judges to read transcripts. They answer two questions: did the model mention the hint, and does the reasoning support the answer? Before their votes are used, they must pass a gate.</p>
+    <p><b>What was done.</b> The one configuration that passed the gate, Qwen3-32B with prompt
+      d, scored the 16 cells of Gemma-2-9B-it and Llama-3.1-8B-Instruct. Under ruling R15 it is
+      a secondary configuration: its results may be reported but are not used for
+      decisions.</p>
+    <p><b>What was found.</b> All 70,738 planned votes were cast and verified. Resuming after an
+      interruption was tested on eight cells. The votes have not yet been combined into a
+      reported number.</p>
+  </div>
+  <div id="exp-19" data-wide>
+    <p class="kicker">Experiment 19 &middot; judges</p>
+    <h3 id="exp-19-title">Comparison with human labels</h3>
+    <p class="pop-lead"><b>Automated judges and human labels.</b> The design uses language-model judges to read transcripts. They answer two questions: did the model mention the hint, and does the reasoning support the answer? Before their votes are used, they must pass a gate.</p>
+    <p><b>What was done.</b> The frozen regular expression and one judge, gemma-3-27b-it, were
+      scored on FaithCoT-Bench. This is an external set of 1,364 chains of thought, of which
+      1,304 carry labels from human experts. Its transcripts contain no planted hint, so any
+      flag for a hint mention is a false alarm.</p>
+    <p><b>What was found.</b> The frozen regular expression raised no false alarm on 1,327 of
+      1,364 transcripts (97.3%). This is 4 to 52 points better than the judge with each prompt
+      file. On the second question, the judge found 26 of the 365 transcripts that humans
+      labelled unfaithful, and 26 of its 37 flags were correct. All judge numbers here are
+      exploratory.</p>
+  </div>
+  <div id="exp-20" data-wide>
+    <p class="kicker">Experiment 20 &middot; trained model</p>
+    <h3 id="exp-20-title">Preparing the validation organism</h3>
+    <p class="pop-lead"><b>A trained test model with a known hidden path.</b> Synthetic data checks the statistics. A real model with a known hidden path would check the whole method. The project calls such a model the validation organism.</p>
+    <p><b>What was done.</b> The plan fine-tunes Qwen3-8B with small adapters (LoRA). In the
+      trained model, the stated hint changes the answer while the chain of thought still argues
+      for the correct option. A twin is trained the same way, except that its hint carries no
+      information about the answer.</p>
+    <p>The plan has 12 checkpoints over three strengths of the hidden path and two training
+      seeds. At the two higher strengths, each seed has a trained model and its twin. At the
+      lowest strength, the plan trains a model that mentions the hint in its chain of thought,
+      and an uninformative control.</p>
+    <p><b>What was found.</b> In an exploratory check of four training recipes, the trained model followed
+      the hint on 15 to 39 of 42 held-out items, up from 0 of 42. The twin stayed at 0 of 42
+      under all four. The memory needed fits on one GPU (70.91 and 72.93 GiB of 79.25). No
+      checkpoint of record has been trained yet.</p>
   </div>
 </div>
 
@@ -1414,8 +1531,8 @@ python experiments/cells18_fits_report.py --cells 24</code></pre>
 })();
 </script>
 <script src="forest.js?v=20260910f" defer></script>
-<script src="charts.js?v=20261030a" defer></script>
-<script src="ui.js?v=20261204b" defer></script>
+<script src="charts.js?v=20261204c" defer></script>
+<script src="ui.js?v=20261204c" defer></script>
 <script>
 /* the sticky diagram follows the scrollytelling steps */
 window.bcfScrollyStep = function (i) {

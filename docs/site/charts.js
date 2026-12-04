@@ -281,8 +281,8 @@
   /* =============================================================
      2. the anchor and the fit disagree, on every model
      ============================================================= */
-  function anchorFit() {
-    var cv = document.getElementById("cAnchor");
+  function anchorFit(id) {
+    var cv = document.getElementById(id);
     if (!cv) return;
     var rows = [
       /* 24-cell pass (docs/PHASE2-LOG.md, CELLS24-FITS.md). The 18-cell values were
@@ -502,7 +502,11 @@
     });
   }
 
-  function boot() { rhoDial(); anchorFit(); batching(); rhoStarRank(); }
+  /* the anchor figure is drawn twice: once among the headline results and
+     once inside the experiment 14 write-up */
+  function boot() {
+    rhoDial(); anchorFit("cAnchor"); anchorFit("cAnchorPop"); batching(); rhoStarRank();
+  }
   if (document.readyState === "loading") addEventListener("DOMContentLoaded", boot);
   else boot();
 })();

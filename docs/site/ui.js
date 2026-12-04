@@ -1,4 +1,4 @@
-/* ui.js — page chrome: reveals, glossary popups, nav state, reading
+/* ui.js — page chrome: reveals, pop-up windows, nav state, reading
    progress, scrollytelling, and the hero driver.
 
    The hero driver draws the forest into a small buffer, watches its own
@@ -24,58 +24,178 @@
     els.forEach(function (el) { obs.observe(el); });
   })();
 
-  /* ------------------------------------------------- glossary popups */
-  (function glossary() {
-    var defs = document.getElementById("defs");
+  /* --------------------------------------------------- pop-up windows
+     Any element with data-modal="<id>" opens the block of that id from the
+     hidden #defs store: glossary terms and the experiment write-ups alike.
+     The block's own nodes MOVE into the dialog and move back on close. A
+     copy would leave a chart canvas blank and duplicate its id, so moving
+     keeps each chart bound to the code that draws it. */
+  (function dialogs() {
+    var store = document.getElementById("defs");
     var scrim = document.getElementById("scrim");
     var modal = document.getElementById("modal");
-    if (!defs || !scrim || !modal) return;
+    if (!store || !scrim || !modal) return;
     var body = modal.querySelector(".modal-body");
     var closeBtn = modal.querySelector(".modal-x");
-    var lastFocus = null;
+    var root = document.documentElement;
+    var FADE_MS = 320;
+    var FOCUSABLE = 'button, a[href], summary, input, select, textarea, [tabindex]:not([tabindex="-1"])';
 
-    function open(id) {
-      var src = defs.querySelector("#" + id);
-      if (!src) return;
-      lastFocus = document.activeElement;
-      body.innerHTML = src.innerHTML;
-      var h = body.querySelector("h3");
-      if (h) { h.id = "modal-title"; modal.setAttribute("aria-labelledby", "modal-title"); }
+    var shown = null;   /* the store block whose nodes sit in the dialog */
+    var trail = [];     /* pop-ups opened beneath the current one */
+    var opener = null;  /* where focus returns when the last pop-up closes */
+    var hideTimer = 0;
+
+    function isOpen() { return modal.classList.contains("on"); }
+
+    /* the direct child of the store that holds el, or null */
+    function blockOf(el) {
+      while (el && el.parentNode !== store) el = el.parentNode;
+      return el || null;
+    }
+
+    function putBack() {
+      if (!shown) return;
+      while (body.firstChild) shown.appendChild(body.firstChild);
+      shown = null;
+    }
+
+    function fill(block) {
+      if (shown !== block) {
+        putBack();
+        while (block.firstChild) body.appendChild(block.firstChild);
+        shown = block;
+      }
+      var h = body.querySelector("h2[id], h3[id], h4[id]");
+      if (h) modal.setAttribute("aria-labelledby", h.id);
+      else modal.removeAttribute("aria-labelledby");
+      modal.classList.toggle("wide", block.hasAttribute("data-wide"));
+      body.scrollTop = 0;
+    }
+
+    /* charts size themselves on resize; tell them their canvas moved */
+    function repaint() { window.dispatchEvent(new Event("resize")); }
+
+    /* the rest of the page goes inert, so focus and screen readers stay
+       inside the dialog */
+    function setInert(on) {
+      [].forEach.call(document.body.children, function (el) {
+        if (el === modal || el === scrim || el.tagName === "SCRIPT") return;
+        if (on) el.setAttribute("inert", ""); else el.removeAttribute("inert");
+      });
+    }
+
+    function open(id, from) {
+      var block = document.getElementById(id);
+      if (!block || block.parentNode !== store) return false;
+      clearTimeout(hideTimer);
+      if (isOpen() && shown && shown !== block) {
+        trail.push({ block: shown, from: from, top: body.scrollTop });
+      } else if (!isOpen()) {
+        trail = [];
+        opener = from || document.querySelector('[data-modal="' + id + '"]');
+      }
+      fill(block);
       scrim.hidden = false; modal.hidden = false;
+      root.style.overflow = "hidden";
+      setInert(true);
+      repaint();
       requestAnimationFrame(function () {
         scrim.classList.add("on"); modal.classList.add("on");
-        closeBtn.focus();
+        closeBtn.focus({ preventScroll: true });
       });
-      document.documentElement.style.overflow = "hidden";
+      return true;
     }
 
-    function close() {
+    function closeAll(keepScroll) {
+      trail = [];
       scrim.classList.remove("on"); modal.classList.remove("on");
-      document.documentElement.style.overflow = "";
-      setTimeout(function () {
-        scrim.hidden = true; modal.hidden = true; body.innerHTML = "";
-      }, 320);
-      if (lastFocus && lastFocus.focus) lastFocus.focus();
+      root.style.overflow = "";
+      setInert(false);
+      var to = opener; opener = null;
+      if (to && to.focus && document.contains(to)) to.focus({ preventScroll: !!keepScroll });
+      hideTimer = setTimeout(function () {
+        scrim.hidden = true; modal.hidden = true; putBack();
+      }, reduced ? 0 : FADE_MS);
     }
 
-    document.querySelectorAll(".term").forEach(function (b) {
-      b.addEventListener("click", function () { open(b.dataset.modal); });
+    /* Esc and the close button step back one pop-up; the last one closes */
+    function back() {
+      if (!trail.length) { closeAll(false); return; }
+      var prev = trail.pop();
+      fill(prev.block);
+      body.scrollTop = prev.top;
+      repaint();
+      if (prev.from && prev.from.focus && body.contains(prev.from)) {
+        prev.from.focus({ preventScroll: true });
+      } else {
+        closeBtn.focus({ preventScroll: true });
+      }
+    }
+
+    document.addEventListener("click", function (e) {
+      var t = e.target.closest && e.target.closest("[data-modal]");
+      if (t) {
+        if (open(t.getAttribute("data-modal"), t)) e.preventDefault();
+        return;
+      }
+      /* a link to a place on this page closes the dialog and is followed */
+      var a = e.target.closest && e.target.closest('a[href^="#"]');
+      if (a && modal.contains(a) && isOpen()) closeAll(true);
     });
-    scrim.addEventListener("click", close);
-    closeBtn.addEventListener("click", close);
-    addEventListener("keydown", function (e) {
-      if (e.key === "Escape" && modal.classList.contains("on")) close();
-    });
-    /* keep tab focus inside the dialog while it is open */
-    modal.addEventListener("keydown", function (e) {
+    scrim.addEventListener("click", function () { closeAll(false); });
+    closeBtn.addEventListener("click", back);
+
+    document.addEventListener("keydown", function (e) {
+      if (!isOpen()) return;
+      if (e.key === "Escape") { e.preventDefault(); back(); return; }
       if (e.key !== "Tab") return;
-      var f = modal.querySelectorAll("button, a[href]");
+      /* keep tab focus inside the dialog */
+      var f = [].filter.call(modal.querySelectorAll(FOCUSABLE), function (n) {
+        return n === closeBtn || n.offsetParent !== null;
+      });
       if (!f.length) return;
-      var first = f[0], last = f[f.length - 1];
-      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      var first = f[0], last = f[f.length - 1], at = document.activeElement;
+      if (!modal.contains(at)) { e.preventDefault(); first.focus(); }
+      else if (e.shiftKey && at === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && at === last) { e.preventDefault(); first.focus(); }
     });
+
+    /* A #hash that names something inside a pop-up opens that pop-up; one
+       that names something inside a closed drop-down opens the drop-down. */
+    function route() {
+      var id;
+      try { id = decodeURIComponent(location.hash.slice(1)); } catch (err) { return; }
+      if (!id) return;
+      var el = document.getElementById(id);
+      if (!el) return;
+      var block = blockOf(el);
+      if (block) {
+        open(block.id, null);
+        if (el !== block) {
+          requestAnimationFrame(function () {
+            body.scrollTop += el.getBoundingClientRect().top - body.getBoundingClientRect().top - 18;
+          });
+        }
+        return;
+      }
+      var opened = false;
+      for (var d = el; d && d !== document.body; d = d.parentNode) {
+        if (d.tagName === "DETAILS" && !d.open) { d.open = true; opened = true; }
+      }
+      if (opened) el.scrollIntoView();
+    }
+    route();
+    addEventListener("hashchange", route);
   })();
+
+  /* a chart inside a drop-down has no width until the drop-down opens */
+  document.addEventListener("toggle", function (e) {
+    var d = e.target;
+    if (d.open && d.querySelector && d.querySelector("canvas")) {
+      window.dispatchEvent(new Event("resize"));
+    }
+  }, true);
 
   /* --------------------------------------- nav state + read progress */
   (function chrome() {
